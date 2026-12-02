@@ -1,23 +1,24 @@
 
 #include <nds.h>
+#include <stdio.h>
 
 int main(void) {
     consoleDemoInit();
 
-    iprintf("========================\n");
-    iprintf(" FLIPANTE AVENTURA\n");
-    iprintf("    DE NINO PALO\n");
-    iprintf("========================\n\n");
+    printf("========================\n");
+    printf(" FLIPANTE AVENTURA\n");
+    printf("    DE NINO PALO\n");
+    printf("========================\n\n");
 
-    iprintf("PROTOTIPO 0.1\n\n");
+    printf("PROTOTIPO 0.1\n\n");
 
-    iprintf("ZONA:\n");
-    iprintf("Bosque de los Susurros\n\n");
+    printf("ZONA:\n");
+    printf("Bosque de los Susurros\n\n");
 
-    iprintf("VIDA: 5 MASCARAS\n");
-    iprintf("ENERGIA: 100\n\n");
+    printf("VIDA: 5 MASCARAS\n");
+    printf("ENERGIA: 100\n\n");
 
-    iprintf("Preparando aventura...");
+    printf("Preparando aventura...");
 
     while (1) {
         scanKeys();
