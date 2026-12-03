@@ -1,4 +1,5 @@
 #include <nds.h>
+#include <nds/arm9/sound.h>
 #include "gfx/caminar.h"
 
 #define SW 256
@@ -42,6 +43,52 @@ static int px,py,vy,cam,face=1,onGround=1;
 static int masks=5,invuln=0,attack=0,frame=0,anim=0;
 static int benchX=535,checkpoint=0,won=0;
 
+static unsigned int worldTick=0;
+#define AMBIENCE_SAMPLES 8192
+static s8 forestAmbience[AMBIENCE_SAMPLES];
+static s8 sfxJump[320],sfxAttack[256],sfxHurt[420],sfxEnemy[520],sfxBench[640],sfxWin[900];
+static void box(int x,int y,int w,int h,u16 c);
+static void clearFB(void);
+static void text5(int x,int y,const char *s,u16 c);
+static void makeTone(s8 *dst,int count,int period,int volume){
+ for(int i=0;i<count;i++){
+  int p=i%period,half=period/2;
+  int wave=(p<half)?(-64+(p*128/(half?half:1))):(64-((p-half)*128/(half?half:1)));
+  int env=(count-i)*volume/count;
+  dst[i]=(s8)(wave*env/127);
+ }
+}
+static void initAudio(void){
+ for(int i=0;i<AMBIENCE_SAMPLES;i++){
+  int a=i%251,b=i%337;
+  int ta=a<125?a*8-500:500-(a-125)*8;
+  int tb=b<168?b*5-420:420-(b-168)*5;
+  int chirp=((i/1100)%7==0&&(i%1100)<130)?((i%1100)<65?(i%1100)*2:260-(i%1100)*2):0;
+  forestAmbience[i]=(s8)((ta+tb+chirp)/42);
+ }
+ makeTone(sfxJump,320,34,110); makeTone(sfxAttack,256,19,100);
+ makeTone(sfxHurt,420,47,115); makeTone(sfxEnemy,520,29,105);
+ makeTone(sfxBench,640,73,85); makeTone(sfxWin,900,61,100);
+ soundEnable();
+ soundPlaySample(forestAmbience,SoundFormat_8Bit,AMBIENCE_SAMPLES,11025,26,64,true,0);
+}
+static void playSfx(int which){
+ switch(which){
+  case 0: soundPlaySample(sfxJump,SoundFormat_8Bit,sizeof(sfxJump),15000,90,64,false,0); break;
+  case 1: soundPlaySample(sfxAttack,SoundFormat_8Bit,sizeof(sfxAttack),18000,85,64,false,0); break;
+  case 2: soundPlaySample(sfxHurt,SoundFormat_8Bit,sizeof(sfxHurt),12000,95,64,false,0); break;
+  case 3: soundPlaySample(sfxEnemy,SoundFormat_8Bit,sizeof(sfxEnemy),13000,90,64,false,0); break;
+  case 4: soundPlaySample(sfxBench,SoundFormat_8Bit,sizeof(sfxBench),15000,85,64,false,0); break;
+  case 5: soundPlaySample(sfxWin,SoundFormat_8Bit,sizeof(sfxWin),16000,100,64,false,0); break;
+ }
+}
+static void loading(void){
+ clearFB(); text5(86,75,"CARGANDO",WHITE); text5(48,96,"BOSQUE DE LOS SUSURROS",GOLD);
+ box(38,122,180,8,STONE);
+ for(int i=0;i<16;i++){box(40+i*11,124,9,4,LEAF);swiWaitForVBlank();}
+}
+
+
 static void box(int x,int y,int w,int h,u16 c) {
  int x0=x<0?0:x, y0=y<0?0:y;
  int x1=x+w>SW?SW:x+w, y1=y+h>SH?SH:y+h;
@@ -73,6 +120,7 @@ static void background(void){
  box(0,FLOOR,SW,SH-FLOOR,GROUND);box(0,FLOOR,SW,3,TOP);
  for(int i=0;i<NPLAT;i++){int x=plats[i].x-cam;if(x> -100&&x<SW+100){box(x,plats[i].y,plats[i].w,plats[i].h,STONE);box(x,plats[i].y,plats[i].w,2,TOP);}}
  for(int wx=95;wx<WORLD;wx+=230){int x=wx-cam;if(x> -20&&x<SW+20){box(x,148,3,12,LEAF);box(x-5,144,13,5,MUSH);box(x-2,142,7,2,GOLD);}}
+ for(int i=0;i<9;i++){int fx=(i*37+(int)(worldTick/2)%290-cam/5)%290;if(fx<0)fx+=290;int fy=42+(i*19)%82+(int)((worldTick+i*7)%9==0);box(fx,fy,2,2,(worldTick/12+i)%3?GOLD:WHITE);}
 }
 static void player(void){
  int x=px-cam;if(invuln>0&&(invuln&4))return;
@@ -85,7 +133,8 @@ static void player(void){
  if(attack){int ax=face?x+PW:x-18;box(ax,py+20,18,4,WHITE);box(ax+5,py+16,8,2,GOLD);}
 }
 static void drawFoes(void){
- for(int i=0;i<NENEMY;i++)if(foes[i].alive){int x=foes[i].x-cam;if(x> -24&&x<SW+24){box(x+3,151,20,5,BLACK);box(x+6,145,14,12,RED);box(x+8,148,3,3,WHITE);box(x+16,148,3,3,WHITE);}}
+ for(int i=0;i<NENEMY;i++)if(foes[i].alive){int x=foes[i].x-cam;if(x> -24&&x<SW+24){box(x+3,151,20,5,BLACK);box(x+6,145,14,12,RED);box(x+8,148,3,3,WHITE);box(x+16,148,3,3,WHITE);
+  if((worldTick/9+i)%2){box(x+4,157,7,2,BLACK);box(x+16,157,7,2,BLACK);}else{box(x+7,157,3,2,BLACK);box(x+18,157,3,2,BLACK);}}}
 }
 static void hud(void){
  text5(6,6,"BOSQUE DE LOS SUSURROS",WHITE);
@@ -103,36 +152,36 @@ static void title(void){
  text5(43,42,"FLIPANTE AVENTURA",WHITE);text5(70,60,"NINO PALO",GOLD);
  text5(68,104,"BOSQUE DE LOS SUSURROS",WHITE);
  text5(73,154,"A SALTA B GOLPEA",WHITE);text5(73,174,"PULSA START",GOLD);
- while(1){scanKeys();if(keysDown()&KEY_START)break;swiWaitForVBlank();}
+ while(1){scanKeys();if(keysDown()&KEY_START){playSfx(4);break;}swiWaitForVBlank();}
 }
 static void respawn(void){px=checkpoint?benchX:36;py=FLOOR-PH;vy=0;masks=5;invuln=70;}
 
 int main(void){
  videoSetMode(MODE_5_2D);vramSetBankA(VRAM_A_MAIN_BG);
  bgInit(3,BgType_Bmp16,BgSize_B16_256x256,0,0);fb=bgGetGfxPtr(3);
- title();px=36;py=FLOOR-PH;
+ initAudio();loading();title();px=36;py=FLOOR-PH;
  while(1){
   scanKeys();int held=keysHeld(),down=keysDown();
   if(won){if(down&KEY_START){won=0;px=36;cam=0;for(int i=0;i<NENEMY;i++)foes[i].alive=1;}render();swiWaitForVBlank();continue;}
   int oldX=px;
   if(held&KEY_LEFT){px-=2;face=0;}if(held&KEY_RIGHT){px+=2;face=1;}
   if(px<0)px=0;if(px>WORLD-PW)px=WORLD-PW;
-  if((down&KEY_A)&&onGround){vy=-10;onGround=0;}
-  if((down&KEY_B)&&!attack)attack=10;if(attack)attack--;
+  if((down&KEY_A)&&onGround){vy=-10;onGround=0;playSfx(0);}
+  if((down&KEY_B)&&!attack){attack=10;playSfx(1);}if(attack)attack--;
   vy++;if(vy>8)vy=8;int nextY=py+vy;onGround=0;
   if(vy>=0)for(int i=0;i<NPLAT;i++)if(px+PW>plats[i].x&&px<plats[i].x+plats[i].w&&py+PH<=plats[i].y+4&&nextY+PH>=plats[i].y){nextY=plats[i].y-PH;vy=0;onGround=1;break;}
   if(nextY+PH>=FLOOR){nextY=FLOOR-PH;vy=0;onGround=1;}py=nextY;
   for(int i=0;i<NENEMY;i++)if(foes[i].alive){
    Enemy *e=&foes[i];e->x+=e->dir;if(e->x<foeMin[i]||e->x>foeMax[i])e->dir=-e->dir;
-   if(attack&&hit(face?px+PW:px-18,py+14,18,20,e->x,144,26,20))e->alive=0;
-   if(!invuln&&hit(px+5,py+8,PW-10,PH-8,e->x,144,26,20)){masks--;invuln=70;vy=-5;if(masks<=0)respawn();}
+   if(attack&&hit(face?px+PW:px-18,py+14,18,20,e->x,144,26,20)){e->alive=0;playSfx(3);}
+   if(!invuln&&hit(px+5,py+8,PW-10,PH-8,e->x,144,26,20)){masks--;invuln=70;vy=-5;playSfx(2);if(masks<=0)respawn();}
   }
-  if((held&KEY_UP)&&px>benchX-55&&px<benchX+45&&onGround){checkpoint=1;}
+  if((held&KEY_UP)&&px>benchX-55&&px<benchX+45&&onGround&&!checkpoint){checkpoint=1;playSfx(4);}
   cam=px-112;if(cam<0)cam=0;if(cam>WORLD-SW)cam=WORLD-SW;
-  if(px>WORLD-90)won=1;
+  if(px>WORLD-90&&!won){won=1;playSfx(5);}
   if(invuln)invuln--;
   if(px!=oldX&&onGround){if(++anim>7){anim=0;frame=(frame+1)%CAMINAR_FRAMES;}}else frame=0;
-  render();swiWaitForVBlank();
+  worldTick++;render();swiWaitForVBlank();
  }
  return 0;
 }
