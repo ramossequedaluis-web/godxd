@@ -22,7 +22,6 @@ typedef struct {
     int h;
 } Plataforma;
 
-// Plataformas
 static Plataforma plataformas[] = {
     {35, 125, 55, 8},
     {115, 100, 55, 8},
@@ -31,33 +30,51 @@ static Plataforma plataformas[] = {
 
 #define NUM_PLATAFORMAS 3
 
-// Sprite del protagonista
-// . = transparente
-// W = mascara
-// E = ojos
-// D = capa
-// C = detalle de capa
+// Dos fotogramas del protagonista
+static const char personaje[2][TAM][TAM + 1] = {
 
-static const char personaje[TAM][TAM + 1] = {
-    "....W......W....",
-    "...WW........WW.",
-    "..WW..........WW",
-    "..WWWWWWWWWWWW..",
-    ".WWWWWWWWWWWWWW.",
-    ".WWWWWWWWWWWWWW.",
-    ".WWWEEEWWEEEWWW.",
-    ".WWWWWWWWWWWWWW.",
-    "..WWWWWWWWWWWW..",
-    "...WWWWWWWWWW...",
-    "....DDCCCCDD....",
-    "...DDCCDDCCDD...",
-    "..DDDDCCCCDDDD..",
-    ".DDDDDDDDDDDDDD.",
-    ".DD..DDDD..DD...",
-    "..D...DD..D....."
+    // Fotograma 1: pose normal
+    {
+        "....W......W....",
+        "...WW........WW.",
+        "..WW..........WW",
+        "..WWWWWWWWWWWW..",
+        ".WWWWWWWWWWWWWW.",
+        ".WWWWWWWWWWWWWW.",
+        ".WWWEEEWWEEEWWW.",
+        ".WWWWWWWWWWWWWW.",
+        "..WWWWWWWWWWWW..",
+        "...WWWWWWWWWW...",
+        "....DDCCCCDD....",
+        "...DDCCDDCCDD...",
+        "..DDDDCCCCDDDD..",
+        ".DDDDDDDDDDDDDD.",
+        ".DD..DDDD..DD...",
+        "..D...DD..D....."
+    },
+
+    // Fotograma 2: caminando
+    {
+        "....W......W....",
+        "...WW........WW.",
+        "..WW..........WW",
+        "..WWWWWWWWWWWW..",
+        ".WWWWWWWWWWWWWW.",
+        ".WWWWWWWWWWWWWW.",
+        ".WWWEEEWWEEEWWW.",
+        ".WWWWWWWWWWWWWW.",
+        "..WWWWWWWWWWWW..",
+        "...WWWWWWWWWW...",
+        "....DDCCCCDD....",
+        "...DDCCDDCCDD...",
+        "..DDDDCCCCDDDD..",
+        ".DDDDDDDDDDDDDD.",
+        "...DDDD..DDDD...",
+        "....DD....DD...."
+    }
 };
 
-// Dibujar un rectangulo
+// Dibujar rectangulos
 static void rectangulo(u16 *pantalla, int x, int y,
                        int w, int h, u16 color) {
 
@@ -84,12 +101,13 @@ static void dibujarPlataformas(u16 *pantalla) {
 }
 
 // Dibujar protagonista
-static void dibujarPersonaje(u16 *pantalla, int x, int y) {
+static void dibujarPersonaje(u16 *pantalla,
+                             int x, int y, int frame) {
 
     for (int fila = 0; fila < TAM; fila++) {
         for (int columna = 0; columna < TAM; columna++) {
 
-            char pixel = personaje[fila][columna];
+            char pixel = personaje[frame][fila][columna];
             u16 color;
 
             if (pixel == '.') {
@@ -113,12 +131,10 @@ static void dibujarPersonaje(u16 *pantalla, int x, int y) {
     }
 }
 
-// Restaurar escenario donde estaba el personaje
+// Restaurar escenario
 static void restaurarEscenario(u16 *pantalla, int x, int y) {
 
     rectangulo(pantalla, x, y, TAM, TAM, FONDO);
-
-    // Restaurar plataformas
     dibujarPlataformas(pantalla);
 }
 
@@ -152,7 +168,11 @@ int main(void) {
     int vy = 0;
     int en_suelo = 1;
 
-    dibujarPersonaje(pantalla, x, y);
+    // Animacion
+    int frame_actual = 0;
+    int contador_animacion = 0;
+
+    dibujarPersonaje(pantalla, x, y, frame_actual);
 
     // Bucle principal
     while (1) {
@@ -173,12 +193,30 @@ int main(void) {
             nx += 2;
         }
 
+        // Limites de pantalla
         if (nx < 0) {
             nx = 0;
         }
 
         if (nx > ANCHO - TAM) {
             nx = ANCHO - TAM;
+        }
+
+        // Animacion al caminar por el suelo
+        int frame_nuevo = frame_actual;
+
+        if (nx != x && en_suelo) {
+
+            contador_animacion++;
+
+            if (contador_animacion >= 8) {
+                frame_nuevo = 1 - frame_actual;
+                contador_animacion = 0;
+            }
+
+        } else {
+            frame_nuevo = 0;
+            contador_animacion = 0;
         }
 
         // Salto
@@ -235,15 +273,23 @@ int main(void) {
 
         swiWaitForVBlank();
 
-        // Actualizar personaje
-        if (nx != x || ny != y) {
+        // Actualizar dibujo
+        if (nx != x || ny != y ||
+            frame_nuevo != frame_actual) {
 
             restaurarEscenario(pantalla, x, y);
 
             x = nx;
             y = ny;
 
-            dibujarPersonaje(pantalla, x, y);
+            frame_actual = frame_nuevo;
+
+            dibujarPersonaje(
+                pantalla,
+                x,
+                y,
+                frame_actual
+            );
         }
     }
 
