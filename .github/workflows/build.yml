@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Instalar grit
-        run: pacman -S --noconfirm grit
+        run: dkp-pacman -S --noconfirm grit
 
       - name: Compilar juego
         run: make
