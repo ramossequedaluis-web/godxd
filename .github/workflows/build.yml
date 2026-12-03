@@ -18,6 +18,12 @@ jobs:
       - name: Comprobar grit
         run: command -v grit
 
+      - name: Instalar Pillow
+        run: python3 -m pip install pillow
+
+      - name: Extraer animaciones del spritesheet original
+        run: python3 tools/generar_animaciones.py
+
       - name: Compilar juego
         run: make
 

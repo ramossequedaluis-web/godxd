@@ -1,6 +1,7 @@
 #include <nds.h>
 #include <nds/arm9/sound.h>
 #include "gfx/caminar.h"
+#include "gfx/animaciones.h"
 
 #define SW 256
 #define SH 192
@@ -40,7 +41,7 @@ static const int foeMax[NENEMY]={410,730,1050,1490,1830};
 
 static u16 *fb;
 static int px,py,vy,cam,face=1,onGround=1;
-static int masks=5,invuln=0,attack=0,frame=0,anim=0;
+static int masks=5,invuln=0,attack=0,frame=0,anim=0,hurtTimer=0;
 static int benchX=535,checkpoint=0,won=0;
 
 static unsigned int worldTick=0;
@@ -124,13 +125,14 @@ static void background(void){
 }
 static void player(void){
  int x=px-cam;if(invuln>0&&(invuln&4))return;
- int visible=0;
- for(int y=0;y<CAMINAR_ALTO;y++)for(int x0=0;x0<CAMINAR_W;x0++){
-  int col=face?x0:CAMINAR_W-1-x0;u16 p=caminar[frame%CAMINAR_FRAMES][y*CAMINAR_W+col];
-  if(p){box(x+x0,py+y,1,1,p);visible=1;}
+ const u16 *spr=caminar[frame%CAMINAR_FRAMES];
+ if(hurtTimer>0) spr=anim_dano[(worldTick/3)%DANO_FRAMES];
+ else if(attack>0) spr=anim_ataque[((10-attack)/2)%ATAQUE_FRAMES];
+ else if(!onGround) spr=anim_salto[(worldTick/4)%SALTO_FRAMES];
+ for(int y=0;y<ANIM_H;y++)for(int x0=0;x0<ANIM_W;x0++){
+  int col=face?x0:ANIM_W-1-x0;u16 p=spr[y*ANIM_W+col];
+  if(p)box(x+x0,py+y,1,1,p);
  }
- if(!visible){box(x+9,py+2,14,14,HERO);box(x+7,py+8,18,17,WHITE);box(x+10,py+24,12,20,HERO);box(x+6,py+42,8,13,HERO);box(x+18,py+42,8,13,HERO);box(x+(face?20:8),py+12,3,3,BLACK);}
- if(attack){int ax=face?x+PW:x-18;box(ax,py+20,18,4,WHITE);box(ax+5,py+16,8,2,GOLD);}
 }
 static void drawFoes(void){
  for(int i=0;i<NENEMY;i++)if(foes[i].alive){int x=foes[i].x-cam;if(x> -24&&x<SW+24){box(x+3,151,20,5,BLACK);box(x+6,145,14,12,RED);box(x+8,148,3,3,WHITE);box(x+16,148,3,3,WHITE);
@@ -174,13 +176,13 @@ int main(void){
   for(int i=0;i<NENEMY;i++)if(foes[i].alive){
    Enemy *e=&foes[i];e->x+=e->dir;if(e->x<foeMin[i]||e->x>foeMax[i])e->dir=-e->dir;
    if(attack&&hit(face?px+PW:px-18,py+14,18,20,e->x,144,26,20)){e->alive=0;playSfx(3);}
-   if(!invuln&&hit(px+5,py+8,PW-10,PH-8,e->x,144,26,20)){masks--;invuln=70;vy=-5;playSfx(2);if(masks<=0)respawn();}
+   if(!invuln&&hit(px+5,py+8,PW-10,PH-8,e->x,144,26,20)){masks--;invuln=70;hurtTimer=18;vy=-5;playSfx(2);if(masks<=0)respawn();}
   }
   if((held&KEY_UP)&&px>benchX-55&&px<benchX+45&&onGround&&!checkpoint){checkpoint=1;playSfx(4);}
   cam=px-112;if(cam<0)cam=0;if(cam>WORLD-SW)cam=WORLD-SW;
   if(px>WORLD-90&&!won){won=1;playSfx(5);}
-  if(invuln)invuln--;
-  if(px!=oldX&&onGround){if(++anim>7){anim=0;frame=(frame+1)%CAMINAR_FRAMES;}}else frame=0;
+  if(invuln)invuln--;if(hurtTimer)hurtTimer--;
+  if(px!=oldX&&onGround&&attack==0&&hurtTimer==0){if(++anim>7){anim=0;frame=(frame+1)%CAMINAR_FRAMES;}}else if(onGround&&attack==0&&hurtTimer==0){frame=0;}
   worldTick++;render();swiWaitForVBlank();
  }
  return 0;
