@@ -10,11 +10,13 @@
 #define SUELO ARGB16(1, 20, 12, 6)
 #define PLATAFORMA ARGB16(1, 18, 24, 12)
 
-#define MASCARA ARGB16(1, 30, 30, 29)
-#define OJOS ARGB16(1, 1, 1, 3)
-#define BORDE ARGB16(1, 1, 2, 5)
-#define CAPA ARGB16(1, 3, 5, 14)
-#define DETALLE ARGB16(1, 9, 13, 25)
+#define MASCARA ARGB16(1, 30, 30, 28)
+#define SOMBRA ARGB16(1, 22, 24, 25)
+#define OJO ARGB16(1, 1, 1, 3)
+#define BORDE ARGB16(1, 2, 3, 8)
+#define CAPA ARGB16(1, 5, 8, 19)
+#define CAPA_CLARA ARGB16(1, 10, 16, 31)
+#define TURQUESA ARGB16(1, 12, 21, 25)
 
 typedef struct {
     int x, y, w, h;
@@ -28,84 +30,87 @@ static Plataforma plataformas[] = {
 
 #define NUM_PLATAFORMAS 3
 
-// PERSONAJE DE PERFIL
-// W = mascara
-// E = ojo
-// O = borde
-// D = capa
-// C = detalle
+// Sprite de perfil.
+// . transparente
+// O contorno
+// W mascara
+// S sombra de mascara
+// E ojo
+// B capa
+// C sombra clara
+// T detalle turquesa
 
-static const char personaje[2][32][33] = {
+static const char sprite[2][32][33] = {
 
-    // Animacion 1
+    // FOTOGRAMA 1
     {
         "................................",
-        "................................",
-        ".........WWWWW..........WWW.....",
-        ".........W...............WWW....",
-        "........WW...............WWW....",
-        ".........W...............WWW....",
-        ".........WW..............WWWW...",
-        "..........WW............WWWW....",
-        "...........WWWWOOOOOOO..WWW.....",
-        "............OOOOOOOOOOOWWWW.....",
-        "............OWWWWWWWWWOOWW......",
-        "............OWWWWWWWWWWOO.......",
-        "...........OOWWWWWWWWWWWOO......",
-        "..........OOWWWWWWWWWWWWWO......",
-        "..........OOWWWWWWWWWWWWWOO.....",
-        "..........OOWWWWWWWWWWEEEOO.....",
-        "..........OOWWWWWWWWWWEEEOOO....",
-        "..........OOWWWWWWWWWWEEEWOOO...",
-        "..........OOOWWWWWWWWWEEEWWOOO..",
-        "...........OOWWWWWWWWWWWWWWWW...",
-        "..........DOOWWWWWWWWWWWWWWWO...",
-        "........DDDDOWWWWWWWWWWWWWWOO...",
-        ".....DDDDDDDOOOOOOOOOOOOOOOOO...",
-        ".....DDCCCCCDDDOOOOOOOOOOOO.....",
-        "....CCCDCCDDCCCCDDDDDDDD........",
-        "....DDDDDDDDCDDDCCDDDDDDDD......",
-        "....DCCCDDDDDDCDDDCCCCCCD.......",
-        "...DDDDDCCCCCDDDDCDCDDDD........",
-        "......DDDDDDDCCDDDDCDDDDD.......",
-        "........DDDDDDDDDDDDDDDDD.......",
-        "................DDDD.DDDD.......",
-        "................................"
+        "...........................O....",
+        "........O...............OOOOO...",
+        ".....OOOOO..............OOOWO...",
+        ".....OOWOOO..............OWWOO..",
+        "....OOWWWO...............OWWOO..",
+        "....OOWWWO...............WWWO...",
+        "....OOWWW....OOOOOOO....OWWOO...",
+        ".....OOWWW.OOWWWWWWWOO..WWWOO...",
+        ".....OOOWOOWWWWWWWWWWWOOWWOO....",
+        "......OOOOWWWWWWWWWWWWWOOOOO....",
+        ".......OOWWWWWWWWWWWWWWO.O.....",
+        ".......OWWWWWWWWWWWWWWWWWW......",
+        "......OWWWWWWWWWWWWWWWWWWWO.....",
+        "......OWWWWWWWWWWWWWWEEWWWW......",
+        "......OWWWWWWWWWWWWWEEEEWWW......",
+        "......OWWWWWWWWWWWWWEEEEWWWW.....",
+        "......OWWWWWWWWWWWWWEEEEWWW......",
+        "......OOWWWWWWWWWWWWWEEWWWW......",
+        ".......OOWWWWWWWWWWWWWWWWW.........",
+        ".......OOOOOOOOOOOOOOOOWWW..........",
+        ".......OOCCCCCCCCCCCCCOOOOO.........",
+        "......OOOCCCCCCCCCCCCCCCOOOO........",
+        ".....OOOOOOOOOCCCCCCCOOOOBBO........",
+        ".....OOBBCBBOOOOOOOOBBTOBBBOO.......",
+        "....OOOBCBBBTBBCBBBBBBBTBBBBOO......",
+        "....OOOBCBBBBBCBBBBBBBBTBBBOOO.......",
+        ".....OOBCBBBBBCBBBBBBBTBBBBOO........",
+        ".....OOOOCCBBBCCBBBBBTBBBBOOO.........",
+        "........OOOCCOOOCCOOOOOOOOOOO.........",
+        "..........OOOOOOOOO.....O.............",
+        "................O....................."
     },
 
-    // Animacion 2: movimiento de piernas
+    // FOTOGRAMA 2: cambia la posicion de los pies
     {
         "................................",
-        "................................",
-        ".........WWWWW..........WWW.....",
-        ".........W...............WWW....",
-        "........WW...............WWW....",
-        ".........W...............WWW....",
-        ".........WW..............WWWW...",
-        "..........WW............WWWW....",
-        "...........WWWWOOOOOOO..WWW.....",
-        "............OOOOOOOOOOOWWWW.....",
-        "............OWWWWWWWWWOOWW......",
-        "............OWWWWWWWWWWOO.......",
-        "...........OOWWWWWWWWWWWOO......",
-        "..........OOWWWWWWWWWWWWWO......",
-        "..........OOWWWWWWWWWWWWWOO.....",
-        "..........OOWWWWWWWWWWEEEOO.....",
-        "..........OOWWWWWWWWWWEEEOOO....",
-        "..........OOWWWWWWWWWWEEEWOOO...",
-        "..........OOOWWWWWWWWWEEEWWOOO..",
-        "...........OOWWWWWWWWWWWWWWWW...",
-        "..........DOOWWWWWWWWWWWWWWWO...",
-        "........DDDDOWWWWWWWWWWWWWWOO...",
-        ".....DDDDDDDOOOOOOOOOOOOOOOOO...",
-        ".....DDCCCCCDDDOOOOOOOOOOOO.....",
-        "....CCCDCCDDCCCCDDDDDDDD........",
-        "....DDDDDDDDCDDDCCDDDDDDDD......",
-        "....DCCCDDDDDDCDDDCCCCCCD.......",
-        "...DDDDDCCCCCDDDDCDCDDDD........",
-        "......DDDDDDDCCDDDDCDDDDD.......",
-        "........DDDDDDDDDDDDDDDDD.......",
-        "..............DDDD...DDDD.......",
+        "...........................O....",
+        "........O...............OOOOO...",
+        ".....OOOOO..............OOOWO...",
+        ".....OOWOOO..............OWWOO..",
+        "....OOWWWO...............OWWOO..",
+        "....OOWWWO...............WWWO...",
+        "....OOWWW....OOOOOOO....OWWOO...",
+        ".....OOWWW.OOWWWWWWWOO..WWWOO...",
+        ".....OOOWOOWWWWWWWWWWWOOWWOO....",
+        "......OOOOWWWWWWWWWWWWWOOOOO....",
+        ".......OOWWWWWWWWWWWWWWO.O.....",
+        ".......OWWWWWWWWWWWWWWWWWW......",
+        "......OWWWWWWWWWWWWWWWWWWWO.....",
+        "......OWWWWWWWWWWWWWWEEWWWW......",
+        "......OWWWWWWWWWWWWWEEEEWWW......",
+        "......OWWWWWWWWWWWWWEEEEWWWW.....",
+        "......OWWWWWWWWWWWWWEEEEWWW......",
+        "......OOWWWWWWWWWWWWWEEWWWW......",
+        ".......OOWWWWWWWWWWWWWWWWW.........",
+        ".......OOOOOOOOOOOOOOOOWWW..........",
+        ".......OOCCCCCCCCCCCCCOOOOO.........",
+        "......OOOCCCCCCCCCCCCCCCOOOO........",
+        ".....OOOOOOOOOCCCCCCCOOOOBBO........",
+        ".....OOBBCBBOOOOOOOOBBTOBBBOO.......",
+        "....OOOBCBBBTBBCBBBBBBBTBBBBOO......",
+        ".....OOBCBBBBBCBBBBBBBBTBBBOOO.......",
+        "......OOOOCCBBBCCBBBBBTBBBBOOO........",
+        ".........OOOCCOOOCCOOOOOOOOOO..........",
+        ".........OOOOOOOOO.....O..............",
+        "...............O......................",
         "................................"
     }
 };
@@ -138,37 +143,39 @@ static void dibujarPlataformas(u16 *pantalla) {
     }
 }
 
-// Dibujar personaje
+// Dibujar protagonista
 static void dibujarPersonaje(
     u16 *pantalla,
     int x, int y,
-    int frame
+    int frame,
+    int derecha
 ) {
     for (int fila = 0; fila < TAM; fila++) {
         for (int columna = 0; columna < TAM; columna++) {
 
-            char pixel = personaje[frame][fila][columna];
+            int origen = derecha ? columna : TAM - 1 - columna;
+            char pixel = sprite[frame][fila][origen];
+
             u16 color;
 
             if (pixel == '.') continue;
 
-            if (pixel == 'W')
-                color = MASCARA;
-            else if (pixel == 'E')
-                color = OJOS;
-            else if (pixel == 'O')
-                color = BORDE;
-            else if (pixel == 'C')
-                color = DETALLE;
-            else
-                color = CAPA;
+            switch (pixel) {
+                case 'W': color = MASCARA; break;
+                case 'S': color = SOMBRA; break;
+                case 'E': color = OJO; break;
+                case 'O': color = BORDE; break;
+                case 'C': color = CAPA_CLARA; break;
+                case 'T': color = TURQUESA; break;
+                default:  color = CAPA; break;
+            }
 
             pantalla[(y + fila) * ANCHO + (x + columna)] = color;
         }
     }
 }
 
-// Restaurar escenario
+// Restaurar escenario anterior
 static void restaurarEscenario(
     u16 *pantalla,
     int x, int y
@@ -198,18 +205,19 @@ int main(void) {
 
     dibujarPlataformas(pantalla);
 
-    // Posicion del personaje
+    // Posicion inicial
     int x = 112;
     int y = SUELO_Y - TAM;
 
     int vy = 0;
     int en_suelo = 1;
+    int derecha = 1;
 
     // Animacion
     int frame_actual = 0;
     int contador_animacion = 0;
 
-    dibujarPersonaje(pantalla, x, y, frame_actual);
+    dibujarPersonaje(pantalla, x, y, frame_actual, derecha);
 
     while (1) {
 
@@ -220,31 +228,30 @@ int main(void) {
 
         int nx = x;
 
-        // Movimiento
-        if (pulsado & KEY_LEFT)
+        // Movimiento lateral
+        if (pulsado & KEY_LEFT) {
             nx -= 2;
+            derecha = 0;
+        }
 
-        if (pulsado & KEY_RIGHT)
+        if (pulsado & KEY_RIGHT) {
             nx += 2;
+            derecha = 1;
+        }
 
-        if (nx < 0)
-            nx = 0;
+        if (nx < 0) nx = 0;
+        if (nx > ANCHO - TAM) nx = ANCHO - TAM;
 
-        if (nx > ANCHO - TAM)
-            nx = ANCHO - TAM;
-
-        // Animacion de caminar
+        // Animacion al caminar
         int frame_nuevo = frame_actual;
 
         if (nx != x && en_suelo) {
-
             contador_animacion++;
 
             if (contador_animacion >= 8) {
                 frame_nuevo = 1 - frame_actual;
                 contador_animacion = 0;
             }
-
         } else {
             frame_nuevo = 0;
             contador_animacion = 0;
@@ -258,9 +265,7 @@ int main(void) {
 
         // Gravedad
         vy += 1;
-
-        if (vy > 8)
-            vy = 8;
+        if (vy > 8) vy = 8;
 
         int ny = y + vy;
         int aterrizo = 0;
@@ -271,9 +276,8 @@ int main(void) {
             vy = 0;
         }
 
-        // Colision con plataformas
+        // Colisiones con plataformas al caer
         if (vy >= 0) {
-
             for (int i = 0; i < NUM_PLATAFORMAS; i++) {
 
                 Plataforma p = plataformas[i];
@@ -303,11 +307,12 @@ int main(void) {
 
         swiWaitForVBlank();
 
-        // Actualizar pantalla
+        // Actualizar dibujo
         if (
             nx != x ||
             ny != y ||
-            frame_nuevo != frame_actual
+            frame_nuevo != frame_actual ||
+            derecha != 0
         ) {
             restaurarEscenario(pantalla, x, y);
 
@@ -318,7 +323,8 @@ int main(void) {
             dibujarPersonaje(
                 pantalla,
                 x, y,
-                frame_actual
+                frame_actual,
+                derecha
             );
         }
     }
