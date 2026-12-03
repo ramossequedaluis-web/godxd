@@ -167,7 +167,7 @@ int main(void){
  bgSetPriority(2,0);
  fb=bgGetGfxPtr(2);
  initAudio();loading();title();px=36;py=FLOOR-PH;
- while(1){
+ while(pmMainLoop()){
   scanKeys();int held=keysHeld(),down=keysDown();
   if(won){if(down&KEY_START){won=0;px=36;cam=0;for(int i=0;i<NENEMY;i++)foes[i].alive=1;}render();swiWaitForVBlank();continue;}
   int oldX=px;
