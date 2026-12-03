@@ -12,15 +12,23 @@
 #define PLATAFORMA ARGB16(1, 18, 24, 12)
 
 typedef struct {
-    int x, y, w, h;
+    int x;
+    int y;
+    int w;
+    int h;
 } Plataforma;
 
+// Plataformas del primer escenario
 static Plataforma plataformas[] = {
     {35, 125, 55, 8},
     {115, 100, 55, 8},
     {190, 75, 50, 8}
 };
 
+#define NUM_PLATAFORMAS \
+    (sizeof(plataformas) / sizeof(plataformas[0]))
+
+// Dibujar un rectangulo
 static void rectangulo(u16 *pantalla, int x, int y,
                        int w, int h, u16 color) {
     for (int j = 0; j < h; j++) {
@@ -30,80 +38,126 @@ static void rectangulo(u16 *pantalla, int x, int y,
     }
 }
 
-int main(void) {
-    videoSetMode(MODE_5_2D);
-    vramSetBankA(VRAM_A_MAIN_BG);
-    bgInit(3, BgType_Bmp16, BgSize_B16_256x256, 0, 0);
-
-    u16 *pantalla = bgGetGfxPtr(3);
-
-    rectangulo(pantalla, 0, 0, ANCHO, SUELO_Y, FONDO);
-    rectangulo(pantalla, 0, SUELO_Y,
-               ANCHO, ALTO - SUELO_Y, SUELO);
-
-    for (int i = 0; i < 3; i++) {
-        rectangulo(pantalla,
+// Dibujar todas las plataformas
+static void dibujarPlataformas(u16 *pantalla) {
+    for (int i = 0; i < NUM_PLATAFORMAS; i++) {
+        rectangulo(
+            pantalla,
             plataformas[i].x,
             plataformas[i].y,
             plataformas[i].w,
             plataformas[i].h,
-            PLATAFORMA);
+            PLATAFORMA
+        );
     }
+}
 
+int main(void) {
+
+    // Configurar pantalla
+    videoSetMode(MODE_5_2D);
+    vramSetBankA(VRAM_A_MAIN_BG);
+
+    bgInit(3, BgType_Bmp16, BgSize_B16_256x256, 0, 0);
+
+    u16 *pantalla = bgGetGfxPtr(3);
+
+    // Dibujar escenario
+    rectangulo(pantalla, 0, 0, ANCHO, SUELO_Y, FONDO);
+
+    rectangulo(
+        pantalla,
+        0,
+        SUELO_Y,
+        ANCHO,
+        ALTO - SUELO_Y,
+        SUELO
+    );
+
+    dibujarPlataformas(pantalla);
+
+    // Posicion inicial del personaje
     int x = 120;
     int y = SUELO_Y - TAM;
+
     int vy = 0;
     int en_suelo = 1;
 
     rectangulo(pantalla, x, y, TAM, TAM, COLOR);
 
+    // Bucle principal
     while (1) {
+
         scanKeys();
 
         int pulsado = keysHeld();
         int nuevo = keysDown();
 
+        // Movimiento horizontal
         int nx = x;
 
-        if (pulsado & KEY_LEFT) nx -= 2;
-        if (pulsado & KEY_RIGHT) nx += 2;
+        if (pulsado & KEY_LEFT) {
+            nx -= 2;
+        }
 
-        if (nx < 0) nx = 0;
-        if (nx > ANCHO - TAM) nx = ANCHO - TAM;
+        if (pulsado & KEY_RIGHT) {
+            nx += 2;
+        }
 
+        // Limites de pantalla
+        if (nx < 0) {
+            nx = 0;
+        }
+
+        if (nx > ANCHO - TAM) {
+            nx = ANCHO - TAM;
+        }
+
+        // Salto
         if ((nuevo & KEY_A) && en_suelo) {
             vy = -9;
             en_suelo = 0;
         }
 
+        // Gravedad
         vy += 1;
-        if (vy > 8) vy = 8;
 
+        if (vy > 8) {
+            vy = 8;
+        }
+
+        // Movimiento vertical
         int ny = y + vy;
         int aterrizo = 0;
 
+        // Limite superior
         if (ny < 0) {
             ny = 0;
             vy = 0;
         }
 
+        // Colision con plataformas
         if (vy >= 0) {
-            for (int i = 0; i < 3; i++) {
+
+            for (int i = 0; i < NUM_PLATAFORMAS; i++) {
+
                 Plataforma p = plataformas[i];
 
-                if (x + TAM > p.x &&
-                    x < p.x + p.w &&
+                if (nx + TAM > p.x &&
+                    nx < p.x + p.w &&
                     y + TAM <= p.y &&
                     ny + TAM >= p.y) {
 
                     ny = p.y - TAM;
                     vy = 0;
                     aterrizo = 1;
+
                     break;
                 }
             }
         }
 
+        // Colision con el suelo
         if (ny >= SUELO_Y - TAM) {
             ny = SUELO_Y - TAM;
             vy = 0;
@@ -112,29 +166,39 @@ int main(void) {
 
         en_suelo = aterrizo;
 
+        // Esperar actualizacion de pantalla
         swiWaitForVBlank();
 
+        // Actualizar dibujo
         if (nx != x || ny != y) {
-    // Borrar la posición anterior del personaje
-    rectangulo(pantalla, x, y, TAM, TAM, FONDO);
 
-    // Restaurar las plataformas
-    for (int i = 0; i < 3; i++) {
-        rectangulo(pantalla,
-            plataformas[i].x,
-            plataformas[i].y,
-            plataformas[i].w,
-            plataformas[i].h,
-            PLATAFORMA);
-    }
+            // Borrar personaje anterior
+            rectangulo(
+                pantalla,
+                x,
+                y,
+                TAM,
+                TAM,
+                FONDO
+            );
 
-    // Actualizar posición
-    x = nx;
-    y = ny;
+            // Restaurar plataformas que pudieron borrarse
+            dibujarPlataformas(pantalla);
 
-    // Dibujar al personaje
-    rectangulo(pantalla, x, y, TAM, TAM, COLOR);
-}}
+            // Actualizar posicion
+            x = nx;
+            y = ny;
+
+            // Dibujar personaje nuevo
+            rectangulo(
+                pantalla,
+                x,
+                y,
+                TAM,
+                TAM,
+                COLOR
+            );
+        }
     }
 
     return 0;
