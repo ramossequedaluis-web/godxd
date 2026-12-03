@@ -8,7 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: devkitpro/devkitarm:20241104
+    container: devkitpro/devkitarm:20260610
 
     steps:
       - name: Descargar proyecto
@@ -18,6 +18,11 @@ jobs:
         run: |
           command -v grit
           command -v python3
+
+      - name: Instalar Pillow
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3-pil
 
       - name: Extraer animaciones del spritesheet original
         run: python3 tools/generar_animaciones.py
