@@ -160,9 +160,12 @@ static void respawn(void){px=checkpoint?benchX:36;py=FLOOR-PH;vy=0;masks=5;invul
 
 int main(void){
  lcdMainOnTop();
- videoSetMode(MODE_FB0);
- vramSetBankA(VRAM_A_LCD);
- fb=(u16*)VRAM_A;
+ videoSetMode(MODE_5_2D | DISPLAY_BG2_ACTIVE);
+ vramSetBankA(VRAM_A_MAIN_BG);
+ bgInit(2,BgType_Bmp16,BgSize_B16_256x256,0,0);
+ bgShow(2);
+ bgSetPriority(2,0);
+ fb=bgGetGfxPtr(2);
  initAudio();loading();title();px=36;py=FLOOR-PH;
  while(1){
   scanKeys();int held=keysHeld(),down=keysDown();
