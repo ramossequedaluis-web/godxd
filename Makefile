@@ -19,7 +19,7 @@ export ROOT
 ARCH := -march=armv5te -mtune=arm946e-s -mthumb
 
 CFLAGS := -g -Wall -O2 -ffunction-sections -fdata-sections $(ARCH)
-CFLAGS += $(INCLUDE) -DARM9
+CFLAGS += $(INCLUDE) -DARM9 -D__NDS__ -I$(DEVKITPRO)/calico/include
 
 ASFLAGS := $(ARCH)
 LDFLAGS = -specs=ds_arm9.specs -g $(ARCH)
