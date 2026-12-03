@@ -180,7 +180,7 @@ int main(void){
   if(nextY+PH>=FLOOR){nextY=FLOOR-PH;vy=0;onGround=1;}py=nextY;
   for(int i=0;i<NENEMY;i++)if(foes[i].alive){
    Enemy *e=&foes[i];e->x+=e->dir;if(e->x<foeMin[i]||e->x>foeMax[i])e->dir=-e->dir;
-   if(attack&&hit(face?px+PW:px-18,py+14,18,20,e->x,144,26,20)){e->alive=0;playSfx(3);}
+   if(attack&&hit(face?px+24:px-20,py+27,28,28,e->x,144,26,20)){e->alive=0;playSfx(3);}
    if(!invuln&&hit(px+5,py+8,PW-10,PH-8,e->x,144,26,20)){masks--;invuln=70;hurtTimer=18;vy=-5;playSfx(2);if(masks<=0)respawn();}
   }
   if((held&KEY_UP)&&px>benchX-55&&px<benchX+45&&onGround&&!checkpoint){checkpoint=1;playSfx(4);}
