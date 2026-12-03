@@ -115,13 +115,26 @@ int main(void) {
         swiWaitForVBlank();
 
         if (nx != x || ny != y) {
-            rectangulo(pantalla, x, y, TAM, TAM, FONDO);
+    // Borrar la posición anterior del personaje
+    rectangulo(pantalla, x, y, TAM, TAM, FONDO);
 
-            x = nx;
-            y = ny;
+    // Restaurar las plataformas
+    for (int i = 0; i < 3; i++) {
+        rectangulo(pantalla,
+            plataformas[i].x,
+            plataformas[i].y,
+            plataformas[i].w,
+            plataformas[i].h,
+            PLATAFORMA);
+    }
 
-            rectangulo(pantalla, x, y, TAM, TAM, COLOR);
-        }
+    // Actualizar posición
+    x = nx;
+    y = ny;
+
+    // Dibujar al personaje
+    rectangulo(pantalla, x, y, TAM, TAM, COLOR);
+}}
     }
 
     return 0;
