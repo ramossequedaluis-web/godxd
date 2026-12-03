@@ -11,6 +11,7 @@ TARGET := FlipanteAventura
 BUILD := build
 SOURCES := source
 INCLUDES := include
+GFX := source/gfx
 
 ARCH := -march=armv5te -mtune=arm946e-s -mthumb
 
@@ -22,6 +23,9 @@ LDFLAGS = -specs=ds_arm9.specs -g $(ARCH)
 LIBS := -lnds9
 LIBDIRS := $(LIBNDS)
 
+# Convertir PNG a gráficos para Nintendo DS
+GRITFLAGS := -gB8 -gT -m!
+
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 
 export OUTPUT := $(CURDIR)/$(TARGET)
@@ -29,13 +33,16 @@ export VPATH := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
 export DEPSDIR := $(CURDIR)/$(BUILD)
 
 CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
+GFXFILES := $(foreach dir,$(GFX),$(notdir $(wildcard $(dir)/*.png)))
+GFXOFILES := $(GFXFILES:.png=.o)
 
 export LD := $(CC)
-export OFILES := $(CFILES:.c=.o)
+export OFILES := $(CFILES:.c=.o) $(GFXOFILES)
 
 export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
 $(foreach dir,$(LIBDIRS),-I$(dir)/include) \
--I$(CURDIR)/$(BUILD)
+-I$(CURDIR)/$(BUILD) \
+-I$(CURDIR)/$(GFX)
 
 export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
@@ -58,6 +65,9 @@ $(OUTPUT).elf: $(OFILES)
 
 %.o: %.c
 	$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
+
+%.o: $(CURDIR)/$(GFX)/%.png
+	grit $< $(GRITFLAGS) -o $(basename $<)
 
 -include $(DEPENDS)
 
