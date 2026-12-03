@@ -8,8 +8,12 @@
 
 #define FONDO ARGB16(1, 3, 8, 5)
 #define SUELO ARGB16(1, 20, 12, 6)
-#define COLOR ARGB16(1, 31, 31, 31)
 #define PLATAFORMA ARGB16(1, 18, 24, 12)
+
+#define MASCARA ARGB16(1, 30, 30, 27)
+#define OJOS ARGB16(1, 2, 3, 7)
+#define CAPA ARGB16(1, 4, 5, 10)
+#define DETALLE ARGB16(1, 9, 15, 18)
 
 typedef struct {
     int x;
@@ -18,19 +22,45 @@ typedef struct {
     int h;
 } Plataforma;
 
-// Plataformas del primer escenario
+// Plataformas
 static Plataforma plataformas[] = {
     {35, 125, 55, 8},
     {115, 100, 55, 8},
     {190, 75, 50, 8}
 };
 
-#define NUM_PLATAFORMAS \
-    (sizeof(plataformas) / sizeof(plataformas[0]))
+#define NUM_PLATAFORMAS 3
+
+// Sprite del protagonista
+// . = transparente
+// W = mascara
+// E = ojos
+// D = capa
+// C = detalle de capa
+
+static const char personaje[TAM][TAM + 1] = {
+    "....W......W....",
+    "...WW........WW.",
+    "..WW..........WW",
+    "..WWWWWWWWWWWW..",
+    ".WWWWWWWWWWWWWW.",
+    ".WWWWWWWWWWWWWW.",
+    ".WWWEEEWWEEEWWW.",
+    ".WWWWWWWWWWWWWW.",
+    "..WWWWWWWWWWWW..",
+    "...WWWWWWWWWW...",
+    "....DDCCCCDD....",
+    "...DDCCDDCCDD...",
+    "..DDDDCCCCDDDD..",
+    ".DDDDDDDDDDDDDD.",
+    ".DD..DDDD..DD...",
+    "..D...DD..D....."
+};
 
 // Dibujar un rectangulo
 static void rectangulo(u16 *pantalla, int x, int y,
                        int w, int h, u16 color) {
+
     for (int j = 0; j < h; j++) {
         for (int i = 0; i < w; i++) {
             pantalla[(y + j) * ANCHO + (x + i)] = color;
@@ -38,8 +68,9 @@ static void rectangulo(u16 *pantalla, int x, int y,
     }
 }
 
-// Dibujar todas las plataformas
+// Dibujar plataformas
 static void dibujarPlataformas(u16 *pantalla) {
+
     for (int i = 0; i < NUM_PLATAFORMAS; i++) {
         rectangulo(
             pantalla,
@@ -52,9 +83,47 @@ static void dibujarPlataformas(u16 *pantalla) {
     }
 }
 
+// Dibujar protagonista
+static void dibujarPersonaje(u16 *pantalla, int x, int y) {
+
+    for (int fila = 0; fila < TAM; fila++) {
+        for (int columna = 0; columna < TAM; columna++) {
+
+            char pixel = personaje[fila][columna];
+            u16 color;
+
+            if (pixel == '.') {
+                continue;
+            }
+            else if (pixel == 'W') {
+                color = MASCARA;
+            }
+            else if (pixel == 'E') {
+                color = OJOS;
+            }
+            else if (pixel == 'C') {
+                color = DETALLE;
+            }
+            else {
+                color = CAPA;
+            }
+
+            pantalla[(y + fila) * ANCHO + (x + columna)] = color;
+        }
+    }
+}
+
+// Restaurar escenario donde estaba el personaje
+static void restaurarEscenario(u16 *pantalla, int x, int y) {
+
+    rectangulo(pantalla, x, y, TAM, TAM, FONDO);
+
+    // Restaurar plataformas
+    dibujarPlataformas(pantalla);
+}
+
 int main(void) {
 
-    // Configurar pantalla
     videoSetMode(MODE_5_2D);
     vramSetBankA(VRAM_A_MAIN_BG);
 
@@ -62,7 +131,7 @@ int main(void) {
 
     u16 *pantalla = bgGetGfxPtr(3);
 
-    // Dibujar escenario
+    // Escenario
     rectangulo(pantalla, 0, 0, ANCHO, SUELO_Y, FONDO);
 
     rectangulo(
@@ -76,14 +145,14 @@ int main(void) {
 
     dibujarPlataformas(pantalla);
 
-    // Posicion inicial del personaje
+    // Posicion inicial
     int x = 120;
     int y = SUELO_Y - TAM;
 
     int vy = 0;
     int en_suelo = 1;
 
-    rectangulo(pantalla, x, y, TAM, TAM, COLOR);
+    dibujarPersonaje(pantalla, x, y);
 
     // Bucle principal
     while (1) {
@@ -104,7 +173,6 @@ int main(void) {
             nx += 2;
         }
 
-        // Limites de pantalla
         if (nx < 0) {
             nx = 0;
         }
@@ -126,7 +194,6 @@ int main(void) {
             vy = 8;
         }
 
-        // Movimiento vertical
         int ny = y + vy;
         int aterrizo = 0;
 
@@ -136,7 +203,7 @@ int main(void) {
             vy = 0;
         }
 
-        // Colision con plataformas
+        // Colisiones con plataformas
         if (vy >= 0) {
 
             for (int i = 0; i < NUM_PLATAFORMAS; i++) {
@@ -151,14 +218,14 @@ int main(void) {
                     ny = p.y - TAM;
                     vy = 0;
                     aterrizo = 1;
-
                     break;
                 }
             }
         }
 
-        // Colision con el suelo
+        // Colision con suelo
         if (ny >= SUELO_Y - TAM) {
+
             ny = SUELO_Y - TAM;
             vy = 0;
             aterrizo = 1;
@@ -166,38 +233,17 @@ int main(void) {
 
         en_suelo = aterrizo;
 
-        // Esperar actualizacion de pantalla
         swiWaitForVBlank();
 
-        // Actualizar dibujo
+        // Actualizar personaje
         if (nx != x || ny != y) {
 
-            // Borrar personaje anterior
-            rectangulo(
-                pantalla,
-                x,
-                y,
-                TAM,
-                TAM,
-                FONDO
-            );
+            restaurarEscenario(pantalla, x, y);
 
-            // Restaurar plataformas que pudieron borrarse
-            dibujarPlataformas(pantalla);
-
-            // Actualizar posicion
             x = nx;
             y = ny;
 
-            // Dibujar personaje nuevo
-            rectangulo(
-                pantalla,
-                x,
-                y,
-                TAM,
-                TAM,
-                COLOR
-            );
+            dibujarPersonaje(pantalla, x, y);
         }
     }
 
