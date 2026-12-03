@@ -19,7 +19,11 @@ jobs:
         run: command -v grit
 
       - name: Instalar Pillow
-        run: pacman -Sy --noconfirm python-pillow
+        run: |
+          cat /etc/os-release
+          command -v apt-get
+          apt-get update
+          apt-get install -y python3-pil
 
       - name: Extraer animaciones del spritesheet original
         run: python3 tools/generar_animaciones.py
