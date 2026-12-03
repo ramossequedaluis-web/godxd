@@ -1,0 +1,31 @@
+name: Compilar Hollow NightDS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+      - name: Comprobar herramientas
+        run: |
+          command -v grit
+          command -v python3
+      - name: Instalar Pillow
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3-pil
+      - name: Generar cabeceras de animación
+        run: python3 tools/generar_animaciones.py
+      - name: Compilar HollowNightDS.nds
+        run: make
+      - name: Guardar ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: HollowNightDS-ROM
+          path: HollowNightDS.nds
