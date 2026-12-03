@@ -1,4 +1,3 @@
-
 name: Compilar juego Nintendo DS
 
 on:
@@ -20,10 +19,9 @@ jobs:
 
       - name: Instalar Pillow
         run: |
-          cat /etc/os-release
-          command -v apt-get
-          apt-get update --fix-missing
-          apt-get install -y --fix-missing python3-pil
+          sed -i 's|http://deb.debian.org/debian-security|https://security.debian.org/debian-security|g' /etc/apt/sources.list
+          apt-get -o Acquire::Retries=3 update
+          apt-get -o Acquire::Retries=3 install -y python3-pil
 
       - name: Extraer animaciones del spritesheet original
         run: python3 tools/generar_animaciones.py
