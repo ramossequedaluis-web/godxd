@@ -15,6 +15,9 @@ jobs:
       - name: Descargar proyecto
         uses: actions/checkout@v4
 
+      - name: Instalar grit
+        run: pacman -S --noconfirm grit
+
       - name: Compilar juego
         run: make
 
@@ -23,4 +26,3 @@ jobs:
         with:
           name: Flipante-Aventura
           path: "*.nds"
-
