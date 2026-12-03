@@ -1,283 +1,138 @@
-
 #include <nds.h>
 #include "gfx/caminar.h"
 
-#define ANCHO 256
-#define ALTO 192
+#define SW 256
+#define SH 192
+#define PW 32
+#define PH 56
+#define WORLD 2048
+#define FLOOR 160
+#define NPLAT 12
+#define NENEMY 5
 
-#define TAM_ANCHO 32
-#define TAM_ALTO 56
+#define BG ARGB16(1,2,5,8)
+#define FAR ARGB16(1,4,9,13)
+#define GROUND ARGB16(1,11,17,12)
+#define TOP ARGB16(1,18,25,17)
+#define STONE ARGB16(1,16,23,17)
+#define WHITE ARGB16(1,31,31,29)
+#define BLACK ARGB16(1,1,2,3)
+#define HERO ARGB16(1,26,27,23)
+#define RED ARGB16(1,28,8,9)
+#define GOLD ARGB16(1,29,22,9)
+#define MUSH ARGB16(1,23,12,21)
+#define LEAF ARGB16(1,7,19,12)
 
-#define SUELO_Y 160
+typedef struct { int x,y,w,h; } Platform;
+typedef struct { int x,y,dir,alive; } Enemy;
 
-#define FONDO ARGB16(1, 3, 8, 5)
-#define SUELO ARGB16(1, 20, 12, 6)
-#define PLATAFORMA ARGB16(1, 18, 24, 12)
-
-typedef struct {
-    int x, y, w, h;
-} Plataforma;
-
-static Plataforma plataformas[] = {
-    {35, 125, 55, 8},
-    {115, 100, 55, 8},
-    {190, 75, 50, 8}
+static const Platform plats[NPLAT] = {
+ {190,128,62,8},{310,108,58,8},{430,132,76,8},{590,118,70,8},
+ {735,94,64,8},{880,126,90,8},{1050,108,70,8},{1205,130,72,8},
+ {1390,104,84,8},{1550,122,68,8},{1710,94,78,8},{1870,126,90,8}
 };
+static Enemy foes[NENEMY] = {
+ {365,144,1,1},{690,144,-1,1},{1010,144,1,1},{1450,144,-1,1},{1790,144,1,1}
+};
+static const int foeMin[NENEMY]={330,650,970,1410,1750};
+static const int foeMax[NENEMY]={410,730,1050,1490,1830};
 
-#define NUM_PLATAFORMAS 3
+static u16 *fb;
+static int px,py,vy,cam,face=1,onGround=1;
+static int masks=5,invuln=0,attack=0,frame=0,anim=0;
+static int benchX=535,checkpoint=0,won=0;
 
-static void rectangulo(
-    u16 *pantalla,
-    int x, int y,
-    int w, int h,
-    u16 color
-) {
-    for (int j = 0; j < h; j++) {
-        for (int i = 0; i < w; i++) {
-            int px = x + i;
-            int py = y + j;
-
-            if (px >= 0 && px < ANCHO &&
-                py >= 0 && py < ALTO) {
-                pantalla[py * ANCHO + px] = color;
-            }
-        }
-    }
+static void box(int x,int y,int w,int h,u16 c) {
+ int x0=x<0?0:x, y0=y<0?0:y;
+ int x1=x+w>SW?SW:x+w, y1=y+h>SH?SH:y+h;
+ for(int yy=y0;yy<y1;yy++) for(int xx=x0;xx<x1;xx++) fb[yy*256+xx]=c;
 }
-
-static void dibujarPlataformas(u16 *pantalla) {
-    for (int i = 0; i < NUM_PLATAFORMAS; i++) {
-        rectangulo(
-            pantalla,
-            plataformas[i].x,
-            plataformas[i].y,
-            plataformas[i].w,
-            plataformas[i].h,
-            PLATAFORMA
-        );
-    }
+static void clearFB(void){ for(int i=0;i<256*192;i++) fb[i]=BG; }
+static void text5(int x,int y,const char *s,u16 c) {
+ static const unsigned char g[26][5]={
+ {126,17,17,17,126},{127,73,73,73,54},{62,65,65,65,34},{127,65,65,34,28},
+ {127,73,73,73,65},{127,9,9,9,1},{62,65,73,73,122},{127,8,8,8,127},
+ {0,65,127,65,0},{32,64,65,63,1},{127,8,20,34,65},{127,64,64,64,64},
+ {127,2,12,2,127},{127,4,8,16,127},{62,65,65,65,62},{127,9,9,9,6},
+ {62,65,81,33,94},{127,9,25,41,70},{70,73,73,73,49},{1,1,127,1,1},
+ {63,64,64,64,63},{31,32,64,32,31},{63,64,56,64,63},{99,20,8,20,99},
+ {7,8,112,8,7},{97,81,73,69,67}};
+ while(*s){ char ch=*s++; if(ch==' '){x+=6;continue;}
+  if(ch>='A'&&ch<='Z'){int n=ch-'A';for(int col=0;col<5;col++)for(int row=0;row<7;row++)if(g[n][col]&(1<<row))box(x+col,y+row,1,1,c);}
+  x+=6;
+ }
 }
-
-static void dibujarPersonaje(
-    u16 *pantalla,
-    int x, int y,
-    int frame,
-    int derecha
-) {
-    if (frame < 0 || frame >= CAMINAR_FRAMES)
-        frame = 0;
-
-    for (int fila = 0; fila < CAMINAR_ALTO; fila++) {
-        for (int columna = 0; columna < CAMINAR_W; columna++) {
-
-            int origen = derecha
-                ? columna
-                : CAMINAR_W - 1 - columna;
-
-            u16 pixel =
-                caminar[frame][fila * CAMINAR_W + origen];
-
-            // El color 0 es transparente.
-            if (pixel == 0)
-                continue;
-
-            int px = x + columna;
-            int py = y + fila;
-
-            if (px >= 0 && px < ANCHO &&
-                py >= 0 && py < ALTO) {
-                pantalla[py * ANCHO + px] = pixel;
-            }
-        }
-    }
+static int hit(int ax,int ay,int aw,int ah,int bx,int by,int bw,int bh){
+ return ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by;
 }
-
-static void restaurarEscenario(
-    u16 *pantalla,
-    int x, int y
-) {
-    rectangulo(
-        pantalla,
-        x, y,
-        TAM_ANCHO, TAM_ALTO,
-        FONDO
-    );
-
-    dibujarPlataformas(pantalla);
+static void background(void){
+ clearFB();
+ for(int i=0;i<10;i++){int x=(i*83-cam/3)%300;if(x< -40)x+=300;box(x,38+(i%3)*12,32,3,FAR);box(x+5,41+(i%3)*12,3,20,FAR);}
+ for(int wx=20;wx<WORLD;wx+=145){int x=wx-cam;if(x< -35||x>SW+20)continue;
+  box(x+10,48,8,112,FAR);box(x,65,28,5,FAR);box(x-4,55,14,4,FAR);box(x+16,78,17,4,FAR);}
+ box(0,FLOOR,SW,SH-FLOOR,GROUND);box(0,FLOOR,SW,3,TOP);
+ for(int i=0;i<NPLAT;i++){int x=plats[i].x-cam;if(x> -100&&x<SW+100){box(x,plats[i].y,plats[i].w,plats[i].h,STONE);box(x,plats[i].y,plats[i].w,2,TOP);}}
+ for(int wx=95;wx<WORLD;wx+=230){int x=wx-cam;if(x> -20&&x<SW+20){box(x,148,3,12,LEAF);box(x-5,144,13,5,MUSH);box(x-2,142,7,2,GOLD);}}
 }
+static void player(void){
+ int x=px-cam;if(invuln>0&&(invuln&4))return;
+ int visible=0;
+ for(int y=0;y<CAMINAR_ALTO;y++)for(int x0=0;x0<CAMINAR_W;x0++){
+  int col=face?x0:CAMINAR_W-1-x0;u16 p=caminar[frame%CAMINAR_FRAMES][y*CAMINAR_W+col];
+  if(p){box(x+x0,py+y,1,1,p);visible=1;}
+ }
+ if(!visible){box(x+9,py+2,14,14,HERO);box(x+7,py+8,18,17,WHITE);box(x+10,py+24,12,20,HERO);box(x+6,py+42,8,13,HERO);box(x+18,py+42,8,13,HERO);box(x+(face?20:8),py+12,3,3,BLACK);}
+ if(attack){int ax=face?x+PW:x-18;box(ax,py+20,18,4,WHITE);box(ax+5,py+16,8,2,GOLD);}
+}
+static void drawFoes(void){
+ for(int i=0;i<NENEMY;i++)if(foes[i].alive){int x=foes[i].x-cam;if(x> -24&&x<SW+24){box(x+3,151,20,5,BLACK);box(x+6,145,14,12,RED);box(x+8,148,3,3,WHITE);box(x+16,148,3,3,WHITE);}}
+}
+static void hud(void){
+ text5(6,6,"BOSQUE DE LOS SUSURROS",WHITE);
+ for(int i=0;i<5;i++){u16 c=i<masks?WHITE:BLACK;box(8+i*13,21,9,7,c);box(10+i*13,19,5,2,c);}
+ if(won)text5(76,82,"NIVEL COMPLETO",GOLD);
+}
+static void render(void){
+ background();
+ int bx=benchX-cam;if(bx> -40&&bx<SW+40){box(bx,143,36,5,GOLD);box(bx+4,148,4,12,BLACK);box(bx+28,148,4,12,BLACK);box(bx+12,137,12,6,WHITE);}
+ drawFoes();player();hud();
+}
+static void title(void){
+ clearFB();box(0,130,SW,62,GROUND);
+ for(int i=0;i<6;i++){box(18+i*42,70+(i%3)*10,5,60,FAR);box(10+i*42,78+(i%3)*10,22,4,FAR);}
+ text5(43,42,"FLIPANTE AVENTURA",WHITE);text5(70,60,"NINO PALO",GOLD);
+ text5(68,104,"BOSQUE DE LOS SUSURROS",WHITE);
+ text5(73,154,"A SALTA B GOLPEA",WHITE);text5(73,174,"PULSA START",GOLD);
+ while(1){scanKeys();if(keysDown()&KEY_START)break;swiWaitForVBlank();}
+}
+static void respawn(void){px=checkpoint?benchX:36;py=FLOOR-PH;vy=0;masks=5;invuln=70;}
 
-int main(void) {
-
-    videoSetMode(MODE_5_2D);
-    vramSetBankA(VRAM_A_MAIN_BG);
-
-    bgInit(
-        3,
-        BgType_Bmp16,
-        BgSize_B16_256x256,
-        0,
-        0
-    );
-
-    u16 *pantalla = bgGetGfxPtr(3);
-
-    // Dibujar escenario.
-    rectangulo(
-        pantalla,
-        0, 0,
-        ANCHO, SUELO_Y,
-        FONDO
-    );
-
-    rectangulo(
-        pantalla,
-        0, SUELO_Y,
-        ANCHO, ALTO - SUELO_Y,
-        SUELO
-    );
-
-    dibujarPlataformas(pantalla);
-
-    // Posición inicial.
-    int x = 112;
-    int y = SUELO_Y - TAM_ALTO;
-
-    int vy = 0;
-    int en_suelo = 1;
-    int derecha = 1;
-
-    // Animación de caminar.
-    int frame_actual = 0;
-    int contador_animacion = 0;
-
-    dibujarPersonaje(
-        pantalla,
-        x, y,
-        frame_actual,
-        derecha
-    );
-
-    while (1) {
-
-        scanKeys();
-
-        int pulsado = keysHeld();
-        int nuevo = keysDown();
-
-        int nx = x;
-        int direccion_anterior = derecha;
-
-        // Movimiento lateral.
-        if (pulsado & KEY_LEFT) {
-            nx -= 2;
-            derecha = 0;
-        }
-
-        if (pulsado & KEY_RIGHT) {
-            nx += 2;
-            derecha = 1;
-        }
-
-        if (nx < 0)
-            nx = 0;
-
-        if (nx > ANCHO - TAM_ANCHO)
-            nx = ANCHO - TAM_ANCHO;
-
-        // Animación de siete fotogramas.
-        int frame_nuevo = frame_actual;
-
-        if (nx != x && en_suelo) {
-            contador_animacion++;
-
-            if (contador_animacion >= 7) {
-                frame_nuevo++;
-
-                if (frame_nuevo >= CAMINAR_FRAMES)
-                    frame_nuevo = 0;
-
-                contador_animacion = 0;
-            }
-        } else if (!en_suelo) {
-            contador_animacion = 0;
-            frame_nuevo = 0;
-        } else {
-            contador_animacion = 0;
-            frame_nuevo = 0;
-        }
-
-        // Salto.
-        if ((nuevo & KEY_A) && en_suelo) {
-            vy = -9;
-            en_suelo = 0;
-        }
-
-        // Gravedad.
-        vy += 1;
-
-        if (vy > 8)
-            vy = 8;
-
-        int ny = y + vy;
-        int aterrizo = 0;
-
-        if (ny < 0) {
-            ny = 0;
-            vy = 0;
-        }
-
-        // Colisiones con plataformas al caer.
-        if (vy >= 0) {
-            for (int i = 0; i < NUM_PLATAFORMAS; i++) {
-
-                Plataforma p = plataformas[i];
-
-                if (
-                    nx + TAM_ANCHO > p.x &&
-                    nx < p.x + p.w &&
-                    y + TAM_ALTO <= p.y &&
-                    ny + TAM_ALTO >= p.y
-                ) {
-                    ny = p.y - TAM_ALTO;
-                    vy = 0;
-                    aterrizo = 1;
-                    break;
-                }
-            }
-        }
-
-        // Colisión con el suelo.
-        if (ny >= SUELO_Y - TAM_ALTO) {
-            ny = SUELO_Y - TAM_ALTO;
-            vy = 0;
-            aterrizo = 1;
-        }
-
-        en_suelo = aterrizo;
-
-        swiWaitForVBlank();
-
-        // Redibujar solamente cuando algo cambió.
-        if (
-            nx != x ||
-            ny != y ||
-            frame_nuevo != frame_actual ||
-            derecha != direccion_anterior
-        ) {
-            restaurarEscenario(pantalla, x, y);
-
-            x = nx;
-            y = ny;
-            frame_actual = frame_nuevo;
-
-            dibujarPersonaje(
-                pantalla,
-                x, y,
-                frame_actual,
-                derecha
-            );
-        }
-    }
-
-    return 0;
+int main(void){
+ videoSetMode(MODE_5_2D);vramSetBankA(VRAM_A_MAIN_BG);
+ bgInit(3,BgType_Bmp16,BgSize_B16_256x256,0,0);fb=bgGetGfxPtr(3);
+ title();px=36;py=FLOOR-PH;
+ while(1){
+  scanKeys();int held=keysHeld(),down=keysDown();
+  if(won){if(down&KEY_START){won=0;px=36;cam=0;for(int i=0;i<NENEMY;i++)foes[i].alive=1;}render();swiWaitForVBlank();continue;}
+  int oldX=px;
+  if(held&KEY_LEFT){px-=2;face=0;}if(held&KEY_RIGHT){px+=2;face=1;}
+  if(px<0)px=0;if(px>WORLD-PW)px=WORLD-PW;
+  if((down&KEY_A)&&onGround){vy=-10;onGround=0;}
+  if((down&KEY_B)&&!attack)attack=10;if(attack)attack--;
+  vy++;if(vy>8)vy=8;int nextY=py+vy;onGround=0;
+  if(vy>=0)for(int i=0;i<NPLAT;i++)if(px+PW>plats[i].x&&px<plats[i].x+plats[i].w&&py+PH<=plats[i].y+4&&nextY+PH>=plats[i].y){nextY=plats[i].y-PH;vy=0;onGround=1;break;}
+  if(nextY+PH>=FLOOR){nextY=FLOOR-PH;vy=0;onGround=1;}py=nextY;
+  for(int i=0;i<NENEMY;i++)if(foes[i].alive){
+   Enemy *e=&foes[i];e->x+=e->dir;if(e->x<foeMin[i]||e->x>foeMax[i])e->dir=-e->dir;
+   if(attack&&hit(face?px+PW:px-18,py+14,18,20,e->x,144,26,20))e->alive=0;
+   if(!invuln&&hit(px+5,py+8,PW-10,PH-8,e->x,144,26,20)){masks--;invuln=70;vy=-5;if(masks<=0)respawn();}
+  }
+  if((held&KEY_UP)&&px>benchX-55&&px<benchX+45&&onGround){checkpoint=1;}
+  cam=px-112;if(cam<0)cam=0;if(cam>WORLD-SW)cam=WORLD-SW;
+  if(px>WORLD-90)won=1;
+  if(invuln)invuln--;
+  if(px!=oldX&&onGround){if(++anim>7){anim=0;frame=(frame+1)%CAMINAR_FRAMES;}}else frame=0;
+  render();swiWaitForVBlank();
+ }
+ return 0;
 }
