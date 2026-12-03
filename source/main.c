@@ -39,7 +39,7 @@ static Enemy foes[NENEMY] = {
 static const int foeMin[NENEMY]={330,650,970,1410,1750};
 static const int foeMax[NENEMY]={410,730,1050,1490,1830};
 
-static u16 *fb;
+static u16 *fb,*subfb;
 static int px,py,vy,cam,face=1,onGround=1;
 static int masks=5,invuln=0,attack=0,frame=0,anim=0,hurtTimer=0;
 static int benchX=535,checkpoint=0,won=0;
@@ -96,6 +96,38 @@ static void box(int x,int y,int w,int h,u16 c) {
  for(int yy=y0;yy<y1;yy++) for(int xx=x0;xx<x1;xx++) fb[yy*256+xx]=c;
 }
 static void clearFB(void){ for(int i=0;i<256*192;i++) fb[i]=BG; }
+static void subBox(int x,int y,int w,int h,u16 c){
+ int x0=x<0?0:x,y0=y<0?0:y,x1=x+w>SW?SW:x+w,y1=y+h>SH?SH:y+h;
+ for(int yy=y0;yy<y1;yy++)for(int xx=x0;xx<x1;xx++)subfb[yy*256+xx]=c;
+}
+static void bottomScreen(void){
+ for(int i=0;i<256*192;i++)subfb[i]=ARGB16(1,1,3,7);
+ subBox(8,8,240,176,STONE);subBox(10,10,236,172,BG);
+ subBox(18,18,220,8,FAR);
+ /* Mapa general del Bosque de los Susurros */
+ subBox(22,42,212,76,BLACK);subBox(24,44,208,72,ARGB16(1,3,7,11));
+ for(int i=0;i<NPLAT;i++){
+  int mx=25+(plats[i].x*198)/WORLD;
+  int my=105-(plats[i].y/3);
+  if(my<50)my=50;if(my>108)my=108;
+  subBox(mx,my,5,2,STONE);
+ }
+ for(int i=0;i<NENEMY;i++)if(foes[i].alive){
+  int ex=25+(foes[i].x*198)/WORLD;subBox(ex,112,3,3,RED);
+ }
+ int playerX=25+(px*198)/WORLD;subBox(playerX-2,109,7,6,GOLD);
+ subBox(22,132,212,2,TOP);
+ /* Máscaras y reserva de alma */
+ for(int i=0;i<5;i++){
+  u16 col=i<masks?WHITE:STONE;
+  subBox(26+i*18,146,10,9,col);subBox(29+i*18,143,4,3,col);
+ }
+ subBox(132,147,96,8,BLACK);subBox(134,149,checkpoint?70:42,4,GOLD);
+ subBox(22,166,212,1,FAR);
+ /* Icono de banco y estado de exploración */
+ subBox(24,174,8,4,checkpoint?GOLD:STONE);
+ subBox(37,174,playerX>25?playerX-25:0,3,LEAF);
+}
 static void text5(int x,int y,const char *s,u16 c) {
  static const unsigned char g[26][5]={
  {126,17,17,17,126},{127,73,73,73,54},{62,65,65,65,34},{127,65,65,34,28},
@@ -146,7 +178,7 @@ static void hud(void){
 static void render(void){
  background();
  int bx=benchX-cam;if(bx> -40&&bx<SW+40){box(bx,143,36,5,GOLD);box(bx+4,148,4,12,BLACK);box(bx+28,148,4,12,BLACK);box(bx+12,137,12,6,WHITE);}
- drawFoes();player();hud();
+ drawFoes();player();hud();bottomScreen();
 }
 static void title(void){
  clearFB();box(0,130,SW,62,GROUND);
@@ -167,6 +199,11 @@ int main(void){
  bgShow(2);
  bgSetPriority(2,0);
  fb=bgGetGfxPtr(2);
+ videoSetModeSub(MODE_5_2D | DISPLAY_BG2_ACTIVE);
+ vramSetBankC(VRAM_C_SUB_BG);
+ bgInitSub(2,BgType_Bmp16,BgSize_B16_256x256,0,0);
+ bgShowSub(2);bgSetPrioritySub(2,0);
+ subfb=bgGetGfxPtr(2);
  initAudio();loading();title();px=36;py=FLOOR-PH;
  while(pmMainLoop()){
   scanKeys();int held=keysHeld(),down=keysDown();
