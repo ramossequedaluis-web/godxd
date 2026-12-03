@@ -13,13 +13,15 @@ SOURCES := source
 INCLUDES := include
 GFX := source/gfx
 
+ROOT ?= $(CURDIR)
+export ROOT
+
 ARCH := -march=armv5te -mtune=arm946e-s -mthumb
 
 CFLAGS := -g -Wall -O2 -ffunction-sections -fdata-sections $(ARCH)
 CFLAGS += $(INCLUDE) -DARM9
 
 ASFLAGS := $(ARCH)
-
 LDFLAGS = -specs=ds_arm9.specs -g $(ARCH)
 
 LIBS := -lnds9
@@ -29,21 +31,21 @@ GRITFLAGS := -gB8 -gT -m!
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 
-export OUTPUT := $(CURDIR)/$(TARGET)
-export VPATH := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
-export DEPSDIR := $(CURDIR)/$(BUILD)
+export OUTPUT := $(ROOT)/$(TARGET)
+export VPATH := $(ROOT)/$(SOURCES)
+export DEPSDIR := $(ROOT)/$(BUILD)
 
-CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
-GFXFILES := $(foreach dir,$(GFX),$(notdir $(wildcard $(dir)/*.png)))
+CFILES := $(notdir $(wildcard $(ROOT)/$(SOURCES)/*.c))
+GFXFILES := $(notdir $(wildcard $(ROOT)/$(GFX)/*.png))
 GFXSFILES := $(GFXFILES:.png=.s)
 
 export LD := $(CC)
 export OFILES := $(CFILES:.c=.o) $(GFXSFILES:.s=.o)
 
-export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
+export INCLUDE := $(foreach dir,$(INCLUDES),-I$(ROOT)/$(dir)) \
 $(foreach dir,$(LIBDIRS),-I$(dir)/include) \
--I$(CURDIR)/$(BUILD) \
--I$(CURDIR)/$(GFX)
+-I$(ROOT)/$(BUILD) \
+-I$(ROOT)/$(GFX)
 
 export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
@@ -51,7 +53,7 @@ export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
 $(BUILD):
 	@mkdir -p $@
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(ROOT)/Makefile
 
 clean:
 	@rm -fr $(BUILD) $(TARGET).elf $(TARGET).nds
@@ -67,8 +69,8 @@ $(OUTPUT).elf: $(OFILES)
 %.o: %.c
 	$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
 
-%.s: $(CURDIR)/$(GFX)/%.png
-	grit $< $(GRITFLAGS) -o $(basename $<)
+%.s: $(ROOT)/$(GFX)/%.png
+	grit $< $(GRITFLAGS) -o $(basename $@)
 
 %.o: %.s
 	$(CC) $(ASFLAGS) -c $< -o $@
