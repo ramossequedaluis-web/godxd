@@ -202,7 +202,7 @@ int main(void){
  videoSetModeSub(MODE_5_2D | DISPLAY_BG2_ACTIVE);
  vramSetBankC(VRAM_C_SUB_BG);
  bgInitSub(2,BgType_Bmp16,BgSize_B16_256x256,0,0);
- bgShowSub(2);bgSetPrioritySub(2,0);
+ REG_DISPCNT_SUB |= DISPLAY_BG2_ACTIVE;
  subfb=bgGetGfxPtr(2);
  initAudio();loading();title();px=36;py=FLOOR-PH;
  while(pmMainLoop()){
