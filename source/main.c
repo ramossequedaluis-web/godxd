@@ -159,8 +159,8 @@ static void title(void){
 static void respawn(void){px=checkpoint?benchX:36;py=FLOOR-PH;vy=0;masks=5;invuln=70;}
 
 int main(void){
- videoSetMode(MODE_5_2D);vramSetBankA(VRAM_A_MAIN_BG);
- bgInit(3,BgType_Bmp16,BgSize_B16_256x256,0,0);fb=bgGetGfxPtr(3);
+ videoSetMode(MODE_5_2D | DISPLAY_BG3_ACTIVE);vramSetBankA(VRAM_A_MAIN_BG);
+ bgInit(3,BgType_Bmp16,BgSize_B16_256x256,0,0);bgShow(3);fb=bgGetGfxPtr(3);
  initAudio();loading();title();px=36;py=FLOOR-PH;
  while(1){
   scanKeys();int held=keysHeld(),down=keysDown();
