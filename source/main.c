@@ -1,22 +1,18 @@
 
 #include <nds.h>
+#include "gfx/caminar.h"
 
 #define ANCHO 256
 #define ALTO 192
-#define TAM 32
+
+#define TAM_ANCHO 32
+#define TAM_ALTO 56
+
 #define SUELO_Y 160
 
 #define FONDO ARGB16(1, 3, 8, 5)
 #define SUELO ARGB16(1, 20, 12, 6)
 #define PLATAFORMA ARGB16(1, 18, 24, 12)
-
-#define MASCARA ARGB16(1, 30, 30, 28)
-#define SOMBRA ARGB16(1, 22, 24, 25)
-#define OJO ARGB16(1, 1, 1, 3)
-#define BORDE ARGB16(1, 2, 3, 8)
-#define CAPA ARGB16(1, 5, 8, 19)
-#define CAPA_CLARA ARGB16(1, 10, 16, 31)
-#define TURQUESA ARGB16(1, 12, 21, 25)
 
 typedef struct {
     int x, y, w, h;
@@ -30,92 +26,6 @@ static Plataforma plataformas[] = {
 
 #define NUM_PLATAFORMAS 3
 
-// Sprite de perfil.
-// . transparente
-// O contorno
-// W mascara
-// S sombra de mascara
-// E ojo
-// B capa
-// C sombra clara
-// T detalle turquesa
-
-static const char sprite[2][32][33] = {
-
-    // FOTOGRAMA 1
-    {
-        "................................",
-        "...........................O....",
-        "........O...............OOOOO...",
-        ".....OOOOO..............OOOWO...",
-        ".....OOWOOO..............OWWOO..",
-        "....OOWWWO...............OWWOO..",
-        "....OOWWWO...............WWWO...",
-        "....OOWWW....OOOOOOO....OWWOO...",
-        ".....OOWWW.OOWWWWWWWOO..WWWOO...",
-        ".....OOOWOOWWWWWWWWWWWOOWWOO....",
-        "......OOOOWWWWWWWWWWWWWOOOOO....",
-        ".......OOWWWWWWWWWWWWWWO.O.....",
-        ".......OWWWWWWWWWWWWWWWWWW......",
-        "......OWWWWWWWWWWWWWWWWWWWO.....",
-        "......OWWWWWWWWWWWWWWEEWWWW......",
-        "......OWWWWWWWWWWWWWEEEEWWW......",
-        "......OWWWWWWWWWWWWWEEEEWWWW.....",
-        "......OWWWWWWWWWWWWWEEEEWWW......",
-        "......OOWWWWWWWWWWWWWEEWWWW......",
-        ".......OOWWWWWWWWWWWWWWWWW.........",
-        ".......OOOOOOOOOOOOOOOOWWW..........",
-        ".......OOCCCCCCCCCCCCCOOOOO.........",
-        "......OOOCCCCCCCCCCCCCCCOOOO........",
-        ".....OOOOOOOOOCCCCCCCOOOOBBO........",
-        ".....OOBBCBBOOOOOOOOBBTOBBBOO.......",
-        "....OOOBCBBBTBBCBBBBBBBTBBBBOO......",
-        "....OOOBCBBBBBCBBBBBBBBTBBBOOO.......",
-        ".....OOBCBBBBBCBBBBBBBTBBBBOO........",
-        ".....OOOOCCBBBCCBBBBBTBBBBOOO.........",
-        "........OOOCCOOOCCOOOOOOOOOOO.........",
-        "..........OOOOOOOOO.....O.............",
-        "................O....................."
-    },
-
-    // FOTOGRAMA 2: cambia la posicion de los pies
-    {
-        "................................",
-        "...........................O....",
-        "........O...............OOOOO...",
-        ".....OOOOO..............OOOWO...",
-        ".....OOWOOO..............OWWOO..",
-        "....OOWWWO...............OWWOO..",
-        "....OOWWWO...............WWWO...",
-        "....OOWWW....OOOOOOO....OWWOO...",
-        ".....OOWWW.OOWWWWWWWOO..WWWOO...",
-        ".....OOOWOOWWWWWWWWWWWOOWWOO....",
-        "......OOOOWWWWWWWWWWWWWOOOOO....",
-        ".......OOWWWWWWWWWWWWWWO.O.....",
-        ".......OWWWWWWWWWWWWWWWWWW......",
-        "......OWWWWWWWWWWWWWWWWWWWO.....",
-        "......OWWWWWWWWWWWWWWEEWWWW......",
-        "......OWWWWWWWWWWWWWEEEEWWW......",
-        "......OWWWWWWWWWWWWWEEEEWWWW.....",
-        "......OWWWWWWWWWWWWWEEEEWWW......",
-        "......OOWWWWWWWWWWWWWEEWWWW......",
-        ".......OOWWWWWWWWWWWWWWWWW.........",
-        ".......OOOOOOOOOOOOOOOOWWW..........",
-        ".......OOCCCCCCCCCCCCCOOOOO.........",
-        "......OOOCCCCCCCCCCCCCCCOOOO........",
-        ".....OOOOOOOOOCCCCCCCOOOOBBO........",
-        ".....OOBBCBBOOOOOOOOBBTOBBBOO.......",
-        "....OOOBCBBBTBBCBBBBBBBTBBBBOO......",
-        ".....OOBCBBBBBCBBBBBBBBTBBBOOO.......",
-        "......OOOOCCBBBCCBBBBBTBBBBOOO........",
-        ".........OOOCCOOOCCOOOOOOOOOO..........",
-        ".........OOOOOOOOO.....O..............",
-        "...............O......................",
-        "................................"
-    }
-};
-
-// Dibujar rectangulo
 static void rectangulo(
     u16 *pantalla,
     int x, int y,
@@ -124,12 +34,17 @@ static void rectangulo(
 ) {
     for (int j = 0; j < h; j++) {
         for (int i = 0; i < w; i++) {
-            pantalla[(y + j) * ANCHO + (x + i)] = color;
+            int px = x + i;
+            int py = y + j;
+
+            if (px >= 0 && px < ANCHO &&
+                py >= 0 && py < ALTO) {
+                pantalla[py * ANCHO + px] = color;
+            }
         }
     }
 }
 
-// Dibujar plataformas
 static void dibujarPlataformas(u16 *pantalla) {
     for (int i = 0; i < NUM_PLATAFORMAS; i++) {
         rectangulo(
@@ -143,44 +58,51 @@ static void dibujarPlataformas(u16 *pantalla) {
     }
 }
 
-// Dibujar protagonista
 static void dibujarPersonaje(
     u16 *pantalla,
     int x, int y,
     int frame,
     int derecha
 ) {
-    for (int fila = 0; fila < TAM; fila++) {
-        for (int columna = 0; columna < TAM; columna++) {
+    if (frame < 0 || frame >= CAMINAR_FRAMES)
+        frame = 0;
 
-            int origen = derecha ? columna : TAM - 1 - columna;
-            char pixel = sprite[frame][fila][origen];
+    for (int fila = 0; fila < CAMINAR_ALTO; fila++) {
+        for (int columna = 0; columna < CAMINAR_W; columna++) {
 
-            u16 color;
+            int origen = derecha
+                ? columna
+                : CAMINAR_W - 1 - columna;
 
-            if (pixel == '.') continue;
+            u16 pixel =
+                caminar[frame][fila * CAMINAR_W + origen];
 
-            switch (pixel) {
-                case 'W': color = MASCARA; break;
-                case 'S': color = SOMBRA; break;
-                case 'E': color = OJO; break;
-                case 'O': color = BORDE; break;
-                case 'C': color = CAPA_CLARA; break;
-                case 'T': color = TURQUESA; break;
-                default:  color = CAPA; break;
+            // El color 0 es transparente.
+            if (pixel == 0)
+                continue;
+
+            int px = x + columna;
+            int py = y + fila;
+
+            if (px >= 0 && px < ANCHO &&
+                py >= 0 && py < ALTO) {
+                pantalla[py * ANCHO + px] = pixel;
             }
-
-            pantalla[(y + fila) * ANCHO + (x + columna)] = color;
         }
     }
 }
 
-// Restaurar escenario anterior
 static void restaurarEscenario(
     u16 *pantalla,
     int x, int y
 ) {
-    rectangulo(pantalla, x, y, TAM, TAM, FONDO);
+    rectangulo(
+        pantalla,
+        x, y,
+        TAM_ANCHO, TAM_ALTO,
+        FONDO
+    );
+
     dibujarPlataformas(pantalla);
 }
 
@@ -189,12 +111,23 @@ int main(void) {
     videoSetMode(MODE_5_2D);
     vramSetBankA(VRAM_A_MAIN_BG);
 
-    bgInit(3, BgType_Bmp16, BgSize_B16_256x256, 0, 0);
+    bgInit(
+        3,
+        BgType_Bmp16,
+        BgSize_B16_256x256,
+        0,
+        0
+    );
 
     u16 *pantalla = bgGetGfxPtr(3);
 
-    // Escenario
-    rectangulo(pantalla, 0, 0, ANCHO, SUELO_Y, FONDO);
+    // Dibujar escenario.
+    rectangulo(
+        pantalla,
+        0, 0,
+        ANCHO, SUELO_Y,
+        FONDO
+    );
 
     rectangulo(
         pantalla,
@@ -205,19 +138,24 @@ int main(void) {
 
     dibujarPlataformas(pantalla);
 
-    // Posicion inicial
+    // Posición inicial.
     int x = 112;
-    int y = SUELO_Y - TAM;
+    int y = SUELO_Y - TAM_ALTO;
 
     int vy = 0;
     int en_suelo = 1;
     int derecha = 1;
 
-    // Animacion
+    // Animación de caminar.
     int frame_actual = 0;
     int contador_animacion = 0;
 
-    dibujarPersonaje(pantalla, x, y, frame_actual, derecha);
+    dibujarPersonaje(
+        pantalla,
+        x, y,
+        frame_actual,
+        derecha
+    );
 
     while (1) {
 
@@ -227,8 +165,9 @@ int main(void) {
         int nuevo = keysDown();
 
         int nx = x;
+        int direccion_anterior = derecha;
 
-        // Movimiento lateral
+        // Movimiento lateral.
         if (pulsado & KEY_LEFT) {
             nx -= 2;
             derecha = 0;
@@ -239,56 +178,67 @@ int main(void) {
             derecha = 1;
         }
 
-        if (nx < 0) nx = 0;
-        if (nx > ANCHO - TAM) nx = ANCHO - TAM;
+        if (nx < 0)
+            nx = 0;
 
-        // Animacion al caminar
+        if (nx > ANCHO - TAM_ANCHO)
+            nx = ANCHO - TAM_ANCHO;
+
+        // Animación de siete fotogramas.
         int frame_nuevo = frame_actual;
 
         if (nx != x && en_suelo) {
             contador_animacion++;
 
-            if (contador_animacion >= 8) {
-                frame_nuevo = 1 - frame_actual;
+            if (contador_animacion >= 7) {
+                frame_nuevo++;
+
+                if (frame_nuevo >= CAMINAR_FRAMES)
+                    frame_nuevo = 0;
+
                 contador_animacion = 0;
             }
-        } else {
-            frame_nuevo = 0;
+        } else if (!en_suelo) {
             contador_animacion = 0;
+            frame_nuevo = 0;
+        } else {
+            contador_animacion = 0;
+            frame_nuevo = 0;
         }
 
-        // Salto
+        // Salto.
         if ((nuevo & KEY_A) && en_suelo) {
             vy = -9;
             en_suelo = 0;
         }
 
-        // Gravedad
+        // Gravedad.
         vy += 1;
-        if (vy > 8) vy = 8;
+
+        if (vy > 8)
+            vy = 8;
 
         int ny = y + vy;
         int aterrizo = 0;
 
-        // Limite superior
         if (ny < 0) {
             ny = 0;
             vy = 0;
         }
 
-        // Colisiones con plataformas al caer
+        // Colisiones con plataformas al caer.
         if (vy >= 0) {
             for (int i = 0; i < NUM_PLATAFORMAS; i++) {
 
                 Plataforma p = plataformas[i];
 
                 if (
-                    nx + TAM > p.x &&
+                    nx + TAM_ANCHO > p.x &&
                     nx < p.x + p.w &&
-                    y + TAM <= p.y &&
-                    ny + TAM >= p.y
+                    y + TAM_ALTO <= p.y &&
+                    ny + TAM_ALTO >= p.y
                 ) {
-                    ny = p.y - TAM;
+                    ny = p.y - TAM_ALTO;
                     vy = 0;
                     aterrizo = 1;
                     break;
@@ -296,9 +246,9 @@ int main(void) {
             }
         }
 
-        // Colision con suelo
-        if (ny >= SUELO_Y - TAM) {
-            ny = SUELO_Y - TAM;
+        // Colisión con el suelo.
+        if (ny >= SUELO_Y - TAM_ALTO) {
+            ny = SUELO_Y - TAM_ALTO;
             vy = 0;
             aterrizo = 1;
         }
@@ -307,12 +257,12 @@ int main(void) {
 
         swiWaitForVBlank();
 
-        // Actualizar dibujo
+        // Redibujar solamente cuando algo cambió.
         if (
             nx != x ||
             ny != y ||
             frame_nuevo != frame_actual ||
-            derecha != 0
+            derecha != direccion_anterior
         ) {
             restaurarEscenario(pantalla, x, y);
 
