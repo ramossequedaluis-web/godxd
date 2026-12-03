@@ -151,7 +151,8 @@ static void render(void){
 static void title(void){
  clearFB();box(0,130,SW,62,GROUND);
  for(int i=0;i<6;i++){box(18+i*42,70+(i%3)*10,5,60,FAR);box(10+i*42,78+(i%3)*10,22,4,FAR);}
- text5(43,42,"FLIPANTE AVENTURA",WHITE);text5(70,60,"NINO PALO",GOLD);
+ text5(89,42,"HOLLOW KNIGHT",WHITE);
+ text5(53,62,"FAN PORT PARA NINTENDO DS",GOLD);
  text5(68,104,"BOSQUE DE LOS SUSURROS",WHITE);
  text5(73,154,"A SALTA B GOLPEA",WHITE);text5(73,174,"PULSA START",GOLD);
  while(1){scanKeys();if(keysDown()&KEY_START){playSfx(4);break;}swiWaitForVBlank();}
