@@ -18,12 +18,13 @@ ARCH := -march=armv5te -mtune=arm946e-s -mthumb
 CFLAGS := -g -Wall -O2 -ffunction-sections -fdata-sections $(ARCH)
 CFLAGS += $(INCLUDE) -DARM9
 
+ASFLAGS := $(ARCH)
+
 LDFLAGS = -specs=ds_arm9.specs -g $(ARCH)
 
 LIBS := -lnds9
 LIBDIRS := $(LIBNDS)
 
-# Convertir PNG a gráficos para Nintendo DS
 GRITFLAGS := -gB8 -gT -m!
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
@@ -34,10 +35,10 @@ export DEPSDIR := $(CURDIR)/$(BUILD)
 
 CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
 GFXFILES := $(foreach dir,$(GFX),$(notdir $(wildcard $(dir)/*.png)))
-GFXOFILES := $(GFXFILES:.png=.o)
+GFXSFILES := $(GFXFILES:.png=.s)
 
 export LD := $(CC)
-export OFILES := $(CFILES:.c=.o) $(GFXOFILES)
+export OFILES := $(CFILES:.c=.o) $(GFXSFILES:.s=.o)
 
 export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
 $(foreach dir,$(LIBDIRS),-I$(dir)/include) \
@@ -66,8 +67,11 @@ $(OUTPUT).elf: $(OFILES)
 %.o: %.c
 	$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
 
-%.o: $(CURDIR)/$(GFX)/%.png
+%.s: $(CURDIR)/$(GFX)/%.png
 	grit $< $(GRITFLAGS) -o $(basename $<)
+
+%.o: %.s
+	$(CC) $(ASFLAGS) -c $< -o $@
 
 -include $(DEPENDS)
 
