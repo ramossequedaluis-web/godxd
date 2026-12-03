@@ -15,8 +15,8 @@ jobs:
       - name: Descargar proyecto
         uses: actions/checkout@v4
 
-      - name: Instalar grit
-        run: dkp-pacman -S --noconfirm grit
+      - name: Comprobar grit
+        run: command -v grit
 
       - name: Compilar juego
         run: make
