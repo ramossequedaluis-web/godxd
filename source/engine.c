@@ -99,7 +99,13 @@ void engineUpdate(Game *game, const Input *input) {
         return;
     }
 
-    if (game->scene == SCENE_RESULT) {\n        if ((input->down & (KEY_A | KEY_B | KEY_START)) || tapped)\n            continueAfterResult(game);\n        return;\n    }\n\n    if (input->down & KEY_START) {
+    if (game->scene == SCENE_RESULT) {
+        if ((input->down & (KEY_A | KEY_B | KEY_START)) || tapped)
+            continueAfterResult(game);
+        return;
+    }
+
+    if (input->down & KEY_START) {
         game->scene = SCENE_TITLE;
         return;
     }
