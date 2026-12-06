@@ -15,6 +15,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Convert supplied title image to DS bitmap
+        run: grit gfx/title.png -gB16 -m! -ftc -o source/title
+
       - name: Compile Nintendo DS ROM
         run: make -j2
 
