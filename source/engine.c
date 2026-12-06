@@ -1,4 +1,5 @@
 #include "engine.h"
+#include <nds/arm9/console.h>
 
 static PrintConsole topConsole, bottomConsole;
 
