@@ -110,21 +110,36 @@ static void drawMainMenuBitmap(int selection) {
 
 static void drawModeMenuBitmap(int selection, int mode) {
     int i;
+    const u16 white = RGB15(31,31,31);
+    const u16 soft = RGB15(22,24,22);
+    const u16 muted = RGB15(13,16,13);
+    const u16 green = RGB15(8,12,8);
+    const u16 red = RGB15(24,4,5);
+    const char *heading = mode == 0 ? "HISTORIA" : "ETERNO";
+
     if(!titlePixels) return;
     rect(0,0,256,192,RGB15(0,0,0));
-    drawLabel3D(83,35,"PAPERS",2);
-    drawLabel3D(70,51,"PLEASE",3);
-    textPixels(72,91,"MODO",RGB15(20,20,20),1);
-    textPixels(72,103,mode == 0 ? "HISTORIA" : "ETERNO",RGB15(20,20,20),1);
+
+    /* Encabezado limpio: tipografía bitmap de píxel, sin escalado borroso. */
+    textPixels(83,12,"PAPERS, PLEASE",soft,1);
+    rect(24,28,208,1,RGB15(10,13,10));
+    textPixels(mode == 0 ? 80 : 92,39,heading,white,2);
+    rect(48,59,160,1,RGB15(12,16,12));
+    textPixels(94,66,"SELECCIONA",soft,1);
+
+    /* Cuatro opciones en filas independientes, con marco para la selección. */
     for(i=0;i<4;++i) {
-        int yy=126+i*13;
-        if(i==selection) {
-            textPixels(72,yy,">",RGB15(25,25,25),1);
-            textPixels(84,yy,modeItems[i],RGB15(31,31,31),1);
+        int yy = 82 + i*25;
+        if(i == selection) {
+            rect(25,yy,206,22,green);
+            frameRect(25,yy,206,22,RGB15(14,19,14));
+            rect(30,yy+5,3,12,red);
+            textPixels(45,yy+7,modeItems[i],white,2);
         } else {
-            textPixels(84,yy,modeItems[i],RGB15(17,17,17),1);
+            textPixels(45,yy+7,modeItems[i],muted,2);
         }
     }
+    rect(24,183,208,1,RGB15(10,13,10));
 }
 
 typedef struct {
