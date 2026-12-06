@@ -118,8 +118,10 @@ static void drawTitleBitmap(void) {
     frameRect(120,75,119,82,RGB15(21,18,12));
     textPixels(132,79,"MENU",gold,1);
     rect(129,83,101,1,RGB15(17,15,10));
-    for(y=0;y<4;++y)
+    for(y=0;y<4;++y) {
         rect(126,84+y*12,108,12,RGB15(7,8,6));
+        drawTitleSelection(y, false);
+    }
 
     /* Mostrador inferior con pasaporte, formulario y sello rojo. */
     rect(18,134,221,35,RGB15(13,10,7));
