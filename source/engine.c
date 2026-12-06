@@ -49,28 +49,28 @@ void engineUpdate(Game *game, const Input *input) {
 
 static void renderTitle(const Game *game) {
     (void)game;
-    consoleSetColor(14, 0);
+
     iprintf("PAPERS, PLEASE DS\n");
-    consoleSetColor(15, 0);
+
     iprintf("==============================\n\n");
-    consoleSetColor(11, 0);
+
     iprintf("PUESTO FRONTERIZO\n");
-    consoleSetColor(15, 0);
+
     iprintf("\nTu turno acaba de comenzar.\n");
     iprintf("Revisa cada documento y decide\n");
     iprintf("si el solicitante puede pasar.\n\n");
-    consoleSetColor(10, 0);
+
     iprintf("A / START / TOQUE: COMENZAR");
 }
 
 static void renderDeskTop(const Game *game) {
-    consoleSetColor(14, 0);
+
     iprintf("PUESTO FRONTERIZO  |  DIA %u\n", game->day);
-    consoleSetColor(15, 0);
+
     iprintf("================================\n");
-    consoleSetColor(11, 0);
+
     iprintf("  TARJETA DE IDENTIDAD\n");
-    consoleSetColor(15, 0);
+
     iprintf("  +--------------------------+\n");
     iprintf("  | REPUBLICA DE DEMOSTRACION|\n");
     iprintf("  |                          |\n");
@@ -79,32 +79,32 @@ static void renderDeskTop(const Game *game) {
     iprintf("  | VENCE:  30-12-1982       |\n");
     iprintf("  |                          |\n");
     iprintf("  +--------------------------+\n\n");
-    consoleSetColor(11, 0);
+
     iprintf("  DOCUMENTO DE PRUEBA\n");
-    consoleSetColor(15, 0);
+
     iprintf("  Datos ficticios de interfaz.\n");
     iprintf("  Comprueba nombre, ID y fecha.\n");
 }
 
 static void renderDeskBottom(const Game *game) {
-    consoleSetColor(14, 0);
+
     iprintf("MESA DE INSPECCION\n");
-    consoleSetColor(15, 0);
+
     iprintf("==============================\n");
     iprintf("Compara los datos del documento.\n\n");
-    consoleSetColor(10, 0);
+
     iprintf("   +--------------------+\n");
     iprintf("   | A / TOCAR IZQUIERDA|\n");
     iprintf("   |      APROBAR       |\n");
     iprintf("   +--------------------+\n\n");
-    consoleSetColor(12, 0);
+
     iprintf("   +--------------------+\n");
     iprintf("   | B / TOCAR DERECHA  |\n");
     iprintf("   |      DENEGAR       |\n");
     iprintf("   +--------------------+\n\n");
-    consoleSetColor(15, 0);
+
     iprintf("APROBADOS: %u   DENEGADOS: %u\n", game->approved, game->denied);
-    consoleSetColor(11, 0);
+
     iprintf("START: volver al menu");
 }
 
@@ -118,9 +118,9 @@ void engineRender(const Game *game) {
     consoleSelect(&bottomConsole);
     consoleClear();
     if (game->scene == SCENE_TITLE) {
-        consoleSetColor(14, 0);
+
         iprintf("CONTROLES\n");
-        consoleSetColor(15, 0);
+
         iprintf("------------------------------\n");
         iprintf("A / START / TOQUE: comenzar\n");
         iprintf("\n");
