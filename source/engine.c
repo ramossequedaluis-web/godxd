@@ -60,87 +60,86 @@ static void leaveTitleBitmap(void) {
     titlePixels=NULL;
     renderedTitleSelection=-1;
 }
-static const char *titleItems[4] = {"NUEVA PARTIDA","CONTINUAR","OPCIONES","CREDITOS"};
+static const char *titleItems[2] = {"HISTORIA","ETERNO"};
+static const char *modeItems[4] = {"NUEVA PARTIDA","CONTINUAR","OPCIONES","VOLVER"};
 
-static void drawTitleSelection(int selection, bool selected) {
-    const u16 cream=RGB15(27,25,18), gold=RGB15(25,19,8);
-    const u16 dim=RGB15(14,14,11);
-    int yy;
-    if (!titlePixels || selection < 0 || selection > 3) return;
-    yy = 86 + selection * 12;
-    /* Cada rótulo se pinta en una sola pasada: sin texto duplicado. */
-    rect(126, yy-2, 108, 10, RGB15(7,8,6));
-    if (selected) {
-        rect(126, yy-2, 108, 10, RGB15(19,15,7));
-        textPixels(130, yy, ">", gold, 1);
-        textPixels(140, yy, titleItems[selection], cream, 1);
-    } else {
-        textPixels(140, yy, titleItems[selection], dim, 1);
+
+static void drawLabel3D(int x,int y,const char *s,int scale) {
+    textPixels(x+1,y+1,s,RGB15(5,8,5),scale);
+    textPixels(x,y+1,s,RGB15(11,15,11),scale);
+    textPixels(x,y,s,RGB15(31,31,31),scale);
+}
+static void drawEagle(void) {
+    /* Silueta geométrica original de águila, negra, dentro del escudo. */
+    rect(110,33,36,3,RGB15(0,0,0));
+    rect(106,36,12,4,RGB15(0,0,0));
+    rect(138,36,12,4,RGB15(0,0,0));
+    rect(115,36,26,5,RGB15(0,0,0));
+    rect(119,41,18,4,RGB15(0,0,0));
+    rect(123,45,10,4,RGB15(0,0,0));
+    rect(126,49,4,4,RGB15(0,0,0));
+    /* Cabeza y pico */
+    rect(125,30,7,5,RGB15(0,0,0));
+    rect(132,32,5,2,RGB15(0,0,0));
+    /* Plumas escalonadas de las alas */
+    rect(103,38,10,3,RGB15(0,0,0));
+    rect(143,38,10,3,RGB15(0,0,0));
+    rect(109,42,10,3,RGB15(0,0,0));
+    rect(137,42,10,3,RGB15(0,0,0));
+}
+static void drawMainMenuBitmap(void) {
+    int y;
+    const u16 green=RGB15(11,14,11), deep=RGB15(5,9,5);
+    if(!titlePixels) return;
+    rect(0,0,256,192,RGB15(0,0,0));
+    /* Insignia central: bandas laterales y triángulo rojo invertido. */
+    for(y=0;y<3;++y) {
+        int yy=26+y*7;
+        rect(83,yy,23,4,RGB15(7,9,7));
+        rect(150,yy,23,4,RGB15(7,9,7));
+    }
+    /* Escudo triangular 44 x 24 aprox. */
+    {
+        int row;
+        for(row=0;row<24;++row) {
+            int half=22-(row*22/24);
+            rect(128-half,26+row,half*2,1,RGB15(24,5,5));
+        }
+    }
+    drawEagle();
+    /* Letras en relieve, caras blancas y profundidad verde grisácea. */
+    drawLabel3D(65,51,"PAPERS",3);
+    rect(188,69,3,2,RGB15(31,31,31)); /* coma */
+    rect(188,72,2,2,RGB15(31,31,31));
+    drawLabel3D(36,75,"PLEASE",5);
+    /* Menú fino, centrado y sin paneles ni decoración de fondo. */
+    textPixels(101,147,"HISTORIA",RGB15(20,20,20),1);
+    for(y=90;y<166;y+=4) pixel(y,157,RGB15(12,12,12));
+    textPixels(107,164,"ETERNO",RGB15(20,20,20),1);
+    for(y=90;y<166;y+=4) pixel(y,174,RGB15(12,12,12));
+    if(renderedTitleSelection==0) {
+        textPixels(91,147,">",RGB15(25,25,25),1);
+    } else if(renderedTitleSelection==1) {
+        textPixels(97,164,">",RGB15(25,25,25),1);
     }
 }
-
-static void drawTitleBitmap(void) {
-    int x,y;
-    const u16 cream=RGB15(27,25,18), gold=RGB15(25,19,8);
-    const u16 red=RGB15(24,5,4);
-    const u16 wall=RGB15(8,9,8), dark=RGB15(3,5,5);
+static void drawModeMenuBitmap(int selection) {
+    int i;
     if(!titlePixels) return;
-
-    /* Composición original inspirada en una oficina fronteriza de los 80. */
-    for(y=0;y<192;++y) for(x=0;x<256;++x)
-        pixel(x,y,RGB15(4+y/70,5+y/80,5+y/95));
-    rect(8,8,240,176,wall);
-    frameRect(8,8,240,176,RGB15(18,17,12));
-
-    /* Ventana de inspección con siluetas urbanas al fondo. */
-    rect(18,18,91,57,dark);
-    frameRect(18,18,91,57,RGB15(21,19,13));
-    rect(62,19,2,55,RGB15(15,14,10));
-    rect(19,47,89,2,RGB15(15,14,10));
-    for(x=24;x<105;x+=12) {
-        int h=8+((x*7)%24);
-        rect(x,47-h,7,h,RGB15(5,8,8));
-        rect(x+2,49-h,2,2,RGB15(19,16,8));
+    rect(0,0,256,192,RGB15(0,0,0));
+    drawLabel3D(83,35,"PAPERS",2);
+    drawLabel3D(70,51,"PLEASE",3);
+    textPixels(72,91,"MODO",RGB15(20,20,20),1);
+    textPixels(72,103,"HISTORIA",RGB15(20,20,20),1);
+    for(i=0;i<4;++i) {
+        int yy=126+i*13;
+        if(i==selection) {
+            textPixels(72,yy,">",RGB15(25,25,25),1);
+            textPixels(84,yy,modeItems[i],RGB15(31,31,31),1);
+        } else {
+            textPixels(84,yy,modeItems[i],RGB15(17,17,17),1);
+        }
     }
-    rect(30,27,3,2,RGB15(22,19,11));
-    rect(91,34,2,2,RGB15(22,19,11));
-
-    /* Rótulo principal grande, separado del panel de opciones. */
-    rect(18,82,96,43,RGB15(5,6,5));
-    frameRect(18,82,96,43,RGB15(20,17,11));
-    textPixels(25,91,"PAPERS",cream,2);
-    textPixels(25,108,"PLEASE",gold,2);
-    rect(88,115,18,6,red);
-    textPixels(91,115,"DS",cream,1);
-
-    /* Panel de menú: las opciones se dibujan después, una sola vez. */
-    rect(120,75,119,82,RGB15(5,6,5));
-    frameRect(120,75,119,82,RGB15(21,18,12));
-    textPixels(132,79,"MENU",gold,1);
-    rect(129,83,101,1,RGB15(17,15,10));
-    for(y=0;y<4;++y) {
-        rect(126,84+y*12,108,12,RGB15(7,8,6));
-        drawTitleSelection(y, false);
-    }
-
-    /* Mostrador inferior con pasaporte, formulario y sello rojo. */
-    rect(18,134,221,35,RGB15(13,10,7));
-    rect(18,134,221,3,RGB15(24,18,10));
-    rect(25,142,63,21,RGB15(19,17,12));
-    frameRect(25,142,63,21,RGB15(7,7,5));
-    rect(30,147,53,2,RGB15(8,9,7));
-    rect(30,153,37,2,RGB15(8,9,7));
-    rect(96,141,43,23,RGB15(23,21,15));
-    frameRect(96,141,43,23,RGB15(7,7,5));
-    rect(102,147,29,2,RGB15(9,10,8));
-    rect(102,153,32,2,RGB15(9,10,8));
-    rect(181,147,32,13,RGB15(17,12,7));
-    rect(190,132,12,18,red);
-    rect(193,128,6,6,RGB15(24,21,14));
-    rect(185,159,24,2,gold);
-
-    textPixels(24,174,"FRONTERA 1982",gold,1);
-    textPixels(164,174,"A START ELEGIR",cream,1);
 }
 
 typedef struct {
@@ -220,25 +219,33 @@ void engineUpdate(Game *game, const Input *input) {
     tapped = (input->down & KEY_TOUCH) != 0;
 
     if (game->scene == SCENE_TITLE) {
-        if (input->down & KEY_UP)
-            game->menuSelection = (game->menuSelection + 3) % 4;
-        if (input->down & KEY_DOWN)
-            game->menuSelection = (game->menuSelection + 1) % 4;
+        if (input->down & KEY_UP) game->menuSelection = (game->menuSelection + 1) % 2;
+        if (input->down & KEY_DOWN) game->menuSelection = (game->menuSelection + 1) % 2;
+        if ((input->down & (KEY_A | KEY_START)) || tapped) {
+            game->modeSelection = game->menuSelection;
+            game->menuSelection = 0;
+            game->scene = SCENE_MODE_MENU;
+        }
+        return;
+    }
+    if (game->scene == SCENE_MODE_MENU) {
+        if (input->down & KEY_UP) game->menuSelection = (game->menuSelection + 3) % 4;
+        if (input->down & KEY_DOWN) game->menuSelection = (game->menuSelection + 1) % 4;
+        if ((input->down & (KEY_B)) ) { game->scene = SCENE_TITLE; game->menuSelection = game->modeSelection; return; }
         if ((input->down & (KEY_A | KEY_START)) || tapped) {
             switch (game->menuSelection) {
                 case 0:
-                    game->day = 1;
-                    game->approved = 0;
-                    game->denied = 0;
-                    game->applicantIndex = 0;
-                    game->processedToday = 0;
-                    game->lastDecisionCorrect = false;
-                    game->lastDecisionApprove = false;
-                    game->scene = SCENE_NEWSPAPER;
+                    game->day=1; game->approved=0; game->denied=0;
+                    game->applicantIndex=0; game->processedToday=0;
+                    game->lastDecisionCorrect=false; game->lastDecisionApprove=false;
+                    game->scene=SCENE_NEWSPAPER;
                     break;
-                case 1: game->scene = SCENE_DESK; break;
-                case 2: game->scene = SCENE_OPTIONS; break;
-                case 3: game->scene = SCENE_CREDITS; break;
+                case 1:
+                    /* Continuar requiere aún implementar guardado persistente. */
+                    game->scene=SCENE_DESK;
+                    break;
+                case 2: game->scene=SCENE_OPTIONS; break;
+                default: game->scene=SCENE_TITLE; game->menuSelection=game->modeSelection; break;
             }
         }
         return;
@@ -289,16 +296,16 @@ void engineRender(const Game *game) {
     person = currentApplicant(game);
     valid = documentIsValid(person);
 
-    if (game->scene == SCENE_TITLE) {
+    if (game->scene == SCENE_TITLE || game->scene == SCENE_MODE_MENU) {
         enterTitleBitmap();
-        if (renderedTitleSelection == -1) {
-            drawTitleBitmap();
-            drawTitleSelection((int)game->menuSelection, true);
-            renderedTitleSelection = (int)game->menuSelection;
-        } else if (renderedTitleSelection != (int)game->menuSelection) {
-            drawTitleSelection(renderedTitleSelection, false);
-            drawTitleSelection((int)game->menuSelection, true);
-            renderedTitleSelection = (int)game->menuSelection;
+        if (game->scene == SCENE_TITLE) {
+            if (renderedTitleSelection != (int)game->menuSelection || renderedTitleSelection < 0) {
+                drawMainMenuBitmap();
+                renderedTitleSelection=(int)game->menuSelection;
+            }
+        } else {
+            drawModeMenuBitmap((int)game->menuSelection);
+            renderedTitleSelection=-1;
         }
     } else {
         leaveTitleBitmap();
@@ -367,7 +374,12 @@ void engineRender(const Game *game) {
     consoleClear();
     switch (game->scene) {
         case SCENE_TITLE:
-            printf("\n\n   PUESTO FRONTERIZO\n   A: ACEPTAR");
+            printf("\n\n       PAPERS, PLEASE\n\n   HISTORIA       ETERNO");
+            break;
+        case SCENE_MODE_MENU:
+            printf("\n\n       %s\n\n", game->modeSelection==0 ? "HISTORIA" : "ETERNO");
+            printf("   NUEVA PARTIDA\n   CONTINUAR\n   OPCIONES\n   VOLVER");
+            break;
             break;
         case SCENE_OPTIONS:
             printf("\n\n       CONFIGURACION\n\n");
