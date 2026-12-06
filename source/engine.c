@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "title.h"
+extern const unsigned short titleBitmap[];
 
 static PrintConsole topConsole, bottomConsole;
 
