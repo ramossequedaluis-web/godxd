@@ -1,5 +1,6 @@
 #include "engine.h"
 #include <nds/arm9/console.h>
+#include <stdio.h>
 
 static PrintConsole topConsole, bottomConsole;
 
@@ -70,40 +71,40 @@ void engineRender(const Game *game) {
 
     switch (game->scene) {
         case SCENE_TITLE:
-            iprintf("\n\n       PAPERS, PLEASE\n");
-            iprintf("       PUESTO FRONTERIZO\n\n");
-            iprintf("       HISTORIA\n");
-            iprintf("       ETERNO (PROX.)\n\n");
-            iprintf("       A / START: COMENZAR");
+            printf("\n\n       PAPERS, PLEASE\n");
+            printf("       PUESTO FRONTERIZO\n\n");
+            printf("       HISTORIA\n");
+            printf("       ETERNO (PROX.)\n\n");
+            printf("       A / START: COMENZAR");
             break;
 
         case SCENE_NEWSPAPER:
-            iprintf("\n  LA GACETA DE ARSTOTZKA\n");
-            iprintf("  23 NOVIEMBRE 1982\n\n");
-            iprintf("  REAPERTURA DE FRONTERA\n");
-            iprintf("  La frontera vuelve a abrir.\n\n");
-            iprintf("  A / TOQUE: IR A TRABAJAR");
+            printf("\n  LA GACETA DE ARSTOTZKA\n");
+            printf("  23 NOVIEMBRE 1982\n\n");
+            printf("  REAPERTURA DE FRONTERA\n");
+            printf("  La frontera vuelve a abrir.\n\n");
+            printf("  A / TOQUE: IR A TRABAJAR");
             break;
 
         case SCENE_LOTTERY:
-            iprintf("\n\n       AVISO OFICIAL\n");
-            iprintf("       LOTERIA LABORAL\n\n");
-            iprintf("  Has sido seleccionado para\n");
-            iprintf("  ocupar un puesto fronterizo.\n\n");
-            iprintf("       A / TOQUE: SIGUIENTE");
+            printf("\n\n       AVISO OFICIAL\n");
+            printf("       LOTERIA LABORAL\n\n");
+            printf("  Has sido seleccionado para\n");
+            printf("  ocupar un puesto fronterizo.\n\n");
+            printf("       A / TOQUE: SIGUIENTE");
             break;
 
         case SCENE_DESK:
-            iprintf("CONTROL FRONTERIZO  DIA %u\n", game->day);
-            iprintf("------------------------------\n");
-            iprintf("       VENTANILLA 01\n\n");
-            iprintf("       [ SOLICITANTE ]\n");
-            iprintf("       [ RETRATO DEMO ]\n\n");
-            iprintf("ARCHIVO DE IDENTIDAD\n");
-            iprintf("NOMBRE: ELENA DEMO\n");
-            iprintf("ALIAS: NINGUNO\n");
-            iprintf("ID: PP-0001\n");
-            iprintf("HUELLA: [1][2][3][4][5]\n");
+            printf("CONTROL FRONTERIZO  DIA %u\n", game->day);
+            printf("------------------------------\n");
+            printf("       VENTANILLA 01\n\n");
+            printf("       [ SOLICITANTE ]\n");
+            printf("       [ RETRATO DEMO ]\n\n");
+            printf("ARCHIVO DE IDENTIDAD\n");
+            printf("NOMBRE: ELENA DEMO\n");
+            printf("ALIAS: NINGUNO\n");
+            printf("ID: PP-0001\n");
+            printf("HUELLA: [1][2][3][4][5]\n");
             break;
     }
 
@@ -112,38 +113,38 @@ void engineRender(const Game *game) {
 
     switch (game->scene) {
         case SCENE_TITLE:
-            iprintf("\n\n      PAPERS PLEASE DS\n");
-            iprintf("      PROTOTIPO DE INTERFAZ\n\n");
-            iprintf("      A / START / TOQUE: COMENZAR");
+            printf("\n\n      PAPERS PLEASE DS\n");
+            printf("      PROTOTIPO DE INTERFAZ\n\n");
+            printf("      A / START / TOQUE: COMENZAR");
             break;
 
         case SCENE_NEWSPAPER:
-            iprintf("\n\n      RESUMEN DEL DIA\n");
-            iprintf("      La frontera vuelve a abrir.\n\n");
-            iprintf("      A / TOQUE: CONTINUAR");
+            printf("\n\n      RESUMEN DEL DIA\n");
+            printf("      La frontera vuelve a abrir.\n\n");
+            printf("      A / TOQUE: CONTINUAR");
             break;
 
         case SCENE_LOTTERY:
-            iprintf("\n\n      NOTIFICACION\n");
-            iprintf("      Tu nuevo empleo te espera.\n\n");
-            iprintf("      A / TOQUE: SIGUIENTE");
+            printf("\n\n      NOTIFICACION\n");
+            printf("      Tu nuevo empleo te espera.\n\n");
+            printf("      A / TOQUE: SIGUIENTE");
             break;
 
         case SCENE_DESK:
-            iprintf("MESA DE INSPECCION\n");
-            iprintf("------------------------------\n");
-            iprintf("DOCUMENTO DE VIAJE\n");
-            iprintf("REPUBLICA DEMO\n");
-            iprintf("NOMBRE: ELENA DEMO\n");
-            iprintf("SEXO: F\n");
-            iprintf("NAC.: 1942.11.25\n");
-            iprintf("EXP.: 1983.12.29\n");
-            iprintf("ID: PP-0001\n\n");
-            iprintf("A: APROBAR\n");
-            iprintf("B: DENEGAR\n\n");
-            iprintf("APROBADOS: %u\n", game->approved);
-            iprintf("DENEGADOS: %u\n", game->denied);
-            iprintf("START: MENU");
+            printf("MESA DE INSPECCION\n");
+            printf("------------------------------\n");
+            printf("DOCUMENTO DE VIAJE\n");
+            printf("REPUBLICA DEMO\n");
+            printf("NOMBRE: ELENA DEMO\n");
+            printf("SEXO: F\n");
+            printf("NAC.: 1942.11.25\n");
+            printf("EXP.: 1983.12.29\n");
+            printf("ID: PP-0001\n\n");
+            printf("A: APROBAR\n");
+            printf("B: DENEGAR\n\n");
+            printf("APROBADOS: %u\n", game->approved);
+            printf("DENEGADOS: %u\n", game->denied);
+            printf("START: MENU");
             break;
     }
 }
