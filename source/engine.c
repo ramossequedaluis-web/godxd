@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "title.h"
-extern const unsigned short titleBitmap[];
 
 static PrintConsole topConsole, bottomConsole;
 
@@ -94,7 +93,7 @@ static void drawEagle(void) {
 static void drawMainMenuBitmap(void) {
     if (!titlePixels) return;
     /* Imagen original completa: no se redibujan ni sustituyen sus elementos. */
-    dmaCopy(titleBitmap, titlePixels, 256 * 192 * sizeof(u16));
+    dmaCopy(titleTiles, titlePixels, titleTilesLen);
 }
 
 static void drawModeMenuBitmap(int selection) {
