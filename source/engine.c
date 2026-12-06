@@ -93,26 +93,10 @@ static void drawEagle(void) {
 static void drawMainMenuBitmap(int selection) {
     if (!titlePixels) return;
 
-    /* Grit exporta titleTiles en bloques 8x8; convertirlos a bitmap lineal. */
-    {
-        const u16 *src = (const u16 *)titleTiles;
-        int tileX, tileY, px, py;
-        for (tileY = 0; tileY < 24; ++tileY) {
-            for (tileX = 0; tileX < 32; ++tileX) {
-                unsigned int tileBase = (unsigned int)(tileY * 32 + tileX) * 64;
-                for (py = 0; py < 8; ++py) {
-                    for (px = 0; px < 8; ++px) {
-                        unsigned int srcIndex = tileBase + (unsigned int)(py * 8 + px);
-                        unsigned int dstIndex = (unsigned int)(tileY * 8 + py) * 256
-                                              + (unsigned int)(tileX * 8 + px);
-                        titlePixels[dstIndex] = src[srcIndex] | BIT(15);
-                    }
-                }
-            }
-        }
-        for (int i = 256 * 192; i < 256 * 256; ++i)
-            titlePixels[i] = BIT(15);
-    }
+    /* Copia directa del bitmap de portada generado por grit. */
+    dmaCopy(titleBitmap, titlePixels, titleBitmapLen);
+    for (int i = 256 * 192; i < 256 * 256; ++i)
+        titlePixels[i] = BIT(15);
 
     /* Indicador dinámico: permite ver qué opción está seleccionada. */
     {
@@ -124,14 +108,14 @@ static void drawMainMenuBitmap(int selection) {
     }
 }
 
-static void drawModeMenuBitmap(int selection) {
+static void drawModeMenuBitmap(int selection, int mode) {
     int i;
     if(!titlePixels) return;
     rect(0,0,256,192,RGB15(0,0,0));
     drawLabel3D(83,35,"PAPERS",2);
     drawLabel3D(70,51,"PLEASE",3);
     textPixels(72,91,"MODO",RGB15(20,20,20),1);
-    textPixels(72,103,"HISTORIA",RGB15(20,20,20),1);
+    textPixels(72,103,mode == 0 ? "HISTORIA" : "ETERNO",RGB15(20,20,20),1);
     for(i=0;i<4;++i) {
         int yy=126+i*13;
         if(i==selection) {
@@ -307,7 +291,7 @@ void engineRender(const Game *game) {
             }
         } else {
             if (renderedModeSelection != (int)game->menuSelection || renderedModeSelection < 0) {
-                drawModeMenuBitmap((int)game->menuSelection);
+                drawModeMenuBitmap((int)game->menuSelection, (int)game->modeSelection);
                 renderedModeSelection=(int)game->menuSelection;
             }
             renderedTitleSelection=-1;
