@@ -184,6 +184,12 @@ void engineInit(Game *game) {
     consoleInit(&bottomConsole, 0, BgType_Text4bpp, BgSize_T_256x256, 31, 0, false, true);
 
     game->frame = 0;
+    game->balance = 50;
+    game->dailyPay = 0;
+    game->mistakesToday = 0;
+    game->correctToday = 0;
+    game->daySettled = false;
+    game->lastDecisionReason = 0;
     game->day = 1;
     game->approved = 0;
     game->denied = 0;
@@ -208,6 +214,9 @@ static void decideApplicant(Game *game, bool approve) {
 
     game->lastDecisionApprove = approve;
     game->lastDecisionCorrect = (approve == valid);
+    game->lastDecisionReason = valid ? 1 : 2;
+    if (game->lastDecisionCorrect) ++game->correctToday;
+    else ++game->mistakesToday;
     if (approve) ++game->approved;
     else ++game->denied;
     game->scene = SCENE_RESULT;
@@ -216,9 +225,14 @@ static void decideApplicant(Game *game, bool approve) {
 static void continueAfterResult(Game *game) {
     ++game->processedToday;
     if (game->processedToday >= APPLICANTS_PER_DAY) {
-        ++game->day;
-        game->processedToday = 0;
-        game->applicantIndex = 0;
+        if (!game->daySettled) {
+            game->dailyPay = (game->correctToday * DAILY_WAGE_PER_CORRECT) -
+                             (game->mistakesToday * ERROR_FINE);
+            game->balance += game->dailyPay - DAILY_LIVING_COST;
+            game->daySettled = true;
+        }
+        game->scene = SCENE_DAY_END;
+        return;
     } else {
         ++game->applicantIndex;
     }
@@ -250,6 +264,8 @@ void engineUpdate(Game *game, const Input *input) {
             switch (game->menuSelection) {
                 case 0:
                     game->day=1; game->approved=0; game->denied=0;
+                    game->balance=50; game->correctToday=0; game->mistakesToday=0;
+                    game->daySettled=false;
                     game->applicantIndex=0; game->processedToday=0;
                     game->lastDecisionCorrect=false; game->lastDecisionApprove=false;
                     game->scene=SCENE_NEWSPAPER;
@@ -279,6 +295,20 @@ void engineUpdate(Game *game, const Input *input) {
     if (game->scene == SCENE_LOTTERY) {
         if ((input->down & (KEY_A | KEY_START | KEY_B)) || tapped)
             game->scene = SCENE_DESK;
+        return;
+    }
+
+    if (game->scene == SCENE_DAY_END) {
+        if ((input->down & (KEY_A | KEY_START)) || tapped) {
+            ++game->day;
+            game->processedToday = 0;
+            game->applicantIndex = 0;
+            game->correctToday = 0;
+            game->mistakesToday = 0;
+            game->dailyPay = 0;
+            game->daySettled = false;
+            game->scene = SCENE_NEWSPAPER;
+        }
         return;
     }
 
@@ -373,6 +403,16 @@ void engineRender(const Game *game) {
                 printf("------------------------------\n");
                 printf("EL DOCUMENTO ESTA ABAJO");
                 break;
+            case SCENE_DAY_END:
+                printf("CIERRE DEL DIA %u\\n", game->day);
+                printf("------------------------------\\n");
+                printf("Aciertos: %d\\n", game->correctToday);
+                printf("Errores: %d\\n", game->mistakesToday);
+                printf("Pago: %d G\\n", game->dailyPay);
+                printf("Gastos: -%d G\\n", DAILY_LIVING_COST);
+                printf("SALDO: %d G\\n", game->balance);
+                printf("\\nA / START: SIGUIENTE DIA");
+                break;
             case SCENE_RESULT:
                 printf("RESULTADO DE INSPECCION\n");
                 printf("------------------------------\n");
@@ -439,6 +479,15 @@ void engineRender(const Game *game) {
             printf("\nHECHOS: %u/%u\n", game->processedToday, APPLICANTS_PER_DAY);
             printf("Aprobados: %u\n", game->approved);
             printf("Denegados: %u", game->denied);
+            break;
+        case SCENE_DAY_END:
+            printf("RESUMEN DE JORNADA\\n");
+            printf("Correctos: %d\\n", game->correctToday);
+            printf("Errores: %d\\n", game->mistakesToday);
+            printf("Pago: %d G\\n", game->dailyPay);
+            printf("Gastos diarios: %d G\\n", DAILY_LIVING_COST);
+            printf("\\nSALDO ACTUAL: %d G\\n", game->balance);
+            printf("\\nA / START: SIGUIENTE DIA");
             break;
         case SCENE_RESULT:
             printf("EXPLICACION DE LA DECISION\n");
