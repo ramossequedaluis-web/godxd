@@ -65,11 +65,13 @@ typedef struct {
     EndingFlags endings;
     uint16_t current_room;
     bool diary_open;
+    int16_t player_x;
+    uint8_t walk_frame;
 } Game;
 
 extern Game g_game;
-extern PrintConsole g_top_console;
 extern PrintConsole g_bottom_console;
+extern u16 *g_top_pixels;
 
 void Game_Init(void);
 void Game_Update(void);
