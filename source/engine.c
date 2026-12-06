@@ -45,7 +45,7 @@ static void enterTitleBitmap(void) {
     if(titleBitmapMode) return;
     videoSetMode(MODE_5_2D);
     vramSetBankA(VRAM_A_MAIN_BG);
-    titleBg=bgInit(3,BgType_Bmp16,BgSize_B16_256x256,0,0);
+    titleBg=bgInit(2,BgType_Bmp16,BgSize_B16_256x256,0,0);
     titlePixels=(u16*)bgGetGfxPtr(titleBg);
     titleBitmapMode=true;
 }
