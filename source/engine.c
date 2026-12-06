@@ -8,6 +8,7 @@ static PrintConsole topConsole, bottomConsole;
 static bool titleBitmapMode = false;
 static int titleBg = -1;
 static u16 *titlePixels = NULL;
+static int renderedTitleSelection = -1;
 
 static void pixel(int x, int y, u16 color) {
     if (titlePixels && x >= 0 && x < 256 && y >= 0 && y < 192)
@@ -48,6 +49,7 @@ static void enterTitleBitmap(void) {
     titleBg=bgInit(2,BgType_Bmp16,BgSize_B16_256x256,0,0);
     titlePixels=(u16*)bgGetGfxPtr(titleBg);
     titleBitmapMode=true;
+    renderedTitleSelection=-1;
 }
 static void leaveTitleBitmap(void) {
     if(!titleBitmapMode) return;
@@ -56,6 +58,7 @@ static void leaveTitleBitmap(void) {
     consoleInit(&topConsole,0,BgType_Text4bpp,BgSize_T_256x256,31,0,true,true);
     titleBitmapMode=false;
     titlePixels=NULL;
+    renderedTitleSelection=-1;
 }
 static void drawTitleBitmap(const Game *game) {
     int x,y;
@@ -246,7 +249,10 @@ void engineRender(const Game *game) {
 
     if (game->scene == SCENE_TITLE) {
         enterTitleBitmap();
-        drawTitleBitmap(game);
+        if (renderedTitleSelection != (int)game->menuSelection) {
+            drawTitleBitmap(game);
+            renderedTitleSelection = (int)game->menuSelection;
+        }
     } else {
         leaveTitleBitmap();
         consoleSelect(&topConsole);
