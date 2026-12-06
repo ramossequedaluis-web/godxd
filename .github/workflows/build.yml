@@ -18,9 +18,6 @@ jobs:
       - name: Convert supplied title image to DS bitmap
         run: grit gfx/title.png -gb -gB16 -gT! -m! -ftc -o source/title
 
-      - name: Convert inspection desk artwork to DS bitmap
-        run: grit gfx/desk.png -gb -gB16 -gT! -m! -ftc -o source/desk
-
       - name: Inspect generated bitmap symbols
         run: |
           echo "=== title.h ==="
