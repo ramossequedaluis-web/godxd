@@ -21,7 +21,7 @@ static const Applicant applicants[APPLICANTS_PER_DAY] = {
     {"MARCOS VEGA", "NINGUNO", "KOLCHIA", "M", "1951.04.08", "1984.02.17", "PP-0002", "[2][4][1][3][5]"},
     {"IRINA SOL", "I. SOL", "OBRISTAN", "F", "1938.09.14", "1982.12.01", "PP-0003", "[3][1][5][2][4]"},
     {"TOMAS RUIZ", "NINGUNO", "REPUBLICA DEMO", "M", "1947.06.30", "1985.07.22", "PP-0004", "[4][2][3][5][1]"},
-    {"NADIA CRUZ", "N. CRUZ", "ANTEGRIA", "F", "1955.01.19", "1983.11.03", "PP-0005", "[5][3][2][1][4]"}
+    {"NADIA CRUZ", "N. CRUZ", "ANTEGRIA", "F", "1955.01.19", "1982.11.03", "PP-0005", "[5][3][2][1][4]"}
 };
 
 static const Applicant *currentApplicant(const Game *game) {
@@ -40,13 +40,37 @@ void engineInit(Game *game) {
     game->applicantIndex = 0;
     game->processedToday = 0;
     game->running = true;
+    game->lastDecisionCorrect = false;
+    game->lastDecisionApprove = false;
     game->scene = SCENE_TITLE;
 }
 
+static bool documentIsValid(const Applicant *person) {
+    /* Regla inicial del dia 1: el documento debe seguir vigente
+       en la fecha ficticia 1982.11.23. */
+    return person->expiry[0] > '1' ||
+           (person->expiry[0] == '1' && person->expiry[1] > '9') ||
+           (person->expiry[0] == '1' && person->expiry[1] == '9' &&
+            (person->expiry[2] > '8' ||
+             (person->expiry[2] == '8' &&
+              (person->expiry[3] > '2' ||
+               (person->expiry[3] == '2' &&
+                (person->expiry[5] > '1' ||
+                 (person->expiry[5] == '1' && person->expiry[6] >= '2')))))));
+}
+
 static void decideApplicant(Game *game, bool approve) {
+    const Applicant *person = currentApplicant(game);
+    bool valid = documentIsValid(person);
+
+    game->lastDecisionApprove = approve;
+    game->lastDecisionCorrect = (approve == valid);
     if (approve) ++game->approved;
     else ++game->denied;
+    game->scene = SCENE_RESULT;
+}
 
+static void continueAfterResult(Game *game) {
     ++game->processedToday;
     if (game->processedToday >= APPLICANTS_PER_DAY) {
         ++game->day;
@@ -55,6 +79,7 @@ static void decideApplicant(Game *game, bool approve) {
     } else {
         ++game->applicantIndex;
     }
+    game->scene = SCENE_DESK;
 }
 
 void engineUpdate(Game *game, const Input *input) {
@@ -82,7 +107,7 @@ void engineUpdate(Game *game, const Input *input) {
         return;
     }
 
-    if (input->down & KEY_START) {
+    if (game->scene == SCENE_RESULT) {\n        if ((input->down & (KEY_A | KEY_B | KEY_START)) || tapped)\n            continueAfterResult(game);\n        return;\n    }\n\n    if (input->down & KEY_START) {
         game->scene = SCENE_TITLE;
         return;
     }
@@ -177,6 +202,25 @@ void engineRender(const Game *game) {
             printf("APROBADOS: %u\n", game->approved);
             printf("DENEGADOS: %u\n", game->denied);
             printf("START: MENU");
+            break;
+        case SCENE_RESULT:
+            printf("RESULTADO DE INSPECCION\\n");
+            printf("------------------------------\\n\\n");
+            if (game->lastDecisionCorrect) {
+                printf("DECISION CORRECTA\\n\\n");
+            } else {
+                printf("DECISION INCORRECTA\\n\\n");
+            }
+            if (documentIsValid(currentApplicant(game))) {
+                printf("El documento estaba VIGENTE.\\n");
+                printf("La respuesta correcta era:\\n");
+                printf("A: APROBAR");
+            } else {
+                printf("El documento estaba VENCIDO.\\n");
+                printf("La respuesta correcta era:\\n");
+                printf("B: DENEGAR");
+            }
+            printf("\\n\\nA / B: SIGUIENTE");
             break;
     }
 }
