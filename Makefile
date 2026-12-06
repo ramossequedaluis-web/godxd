@@ -1,55 +1,30 @@
-.SUFFIXES:
-
-ifeq ($(strip $(DEVKITARM)),)
-$(error Please install devkitARM)
+ifeq ($(strip $(DEVKITPRO)),)
+$(error DEVKITPRO is not set)
 endif
-
-include $(DEVKITARM)/ds_rules
-
-TARGET := HollowNightDS
+include $(DEVKITPRO)/ds_rules
+TARGET := PapersPleaseDS
 BUILD := build
 SOURCES := source
 INCLUDES := include
-GFX := source/gfx
-
-ROOT ?= $(CURDIR)
-export ROOT
-
-ARCH := -march=armv5te -mtune=arm946e-s -mthumb
-CFLAGS := -g -Wall -O2 -ffunction-sections -fdata-sections $(ARCH)
-CFLAGS += $(INCLUDE) -DARM9 -D__NDS__ -I$(DEVKITPRO)/calico/include
-ASFLAGS := $(ARCH)
-LDFLAGS = -specs=ds_arm9.specs -g $(ARCH)
+CFILES := $(notdir $(wildcard $(SOURCES)/*.c))
+OFILES := $(CFILES:.c=.o)
+export VPATH := $(CURDIR)/$(SOURCES)
+export DEPSDIR := $(CURDIR)/$(BUILD)
+ARCH := -mthumb -mthumb-interwork
+CFLAGS := -g -Wall -O2 -ffunction-sections -fdata-sections -DARM9 -D__NDS__ -I$(CURDIR)/$(INCLUDES)
+LDFLAGS = -specs=ds_arm9.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 LIBS := -lnds9
-LIBDIRS := $(LIBNDS)
-GRITFLAGS := -gB8 -gT -m!
-
 ifneq ($(BUILD),$(notdir $(CURDIR)))
-export OUTPUT := $(ROOT)/$(TARGET)
-export VPATH := $(ROOT)/$(SOURCES)
-export DEPSDIR := $(ROOT)/$(BUILD)
-CFILES := $(notdir $(wildcard $(ROOT)/$(SOURCES)/*.c))
-GFXFILES := $(notdir $(wildcard $(ROOT)/$(GFX)/*.png))
-GFXSFILES := $(GFXFILES:.png=.s)
-export LD := $(CC)
-export OFILES := $(CFILES:.c=.o) $(GFXSFILES:.s=.o)
-export INCLUDE := $(foreach dir,$(INCLUDES),-I$(ROOT)/$(dir)) $(foreach dir,$(LIBDIRS),-I$(dir)/include) -I$(ROOT)/$(BUILD) -I$(ROOT)/$(GFX)
-export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
-.PHONY: $(BUILD) clean
+.PHONY: all clean
+all: $(BUILD)
 $(BUILD):
 	@mkdir -p $@
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(ROOT)/Makefile
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
 clean:
-	@rm -fr $(BUILD) $(TARGET).elf $(TARGET).nds
+	@rm -rf $(BUILD) $(TARGET).nds $(TARGET).elf
 else
-DEPENDS := $(OFILES:.o=.d)
-$(OUTPUT).nds: $(OUTPUT).elf
-$(OUTPUT).elf: $(OFILES)
-%.o: %.c
-	$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
-%.s: $(ROOT)/$(GFX)/%.png
-	grit $< $(GRITFLAGS) -o $(basename $@)
-%.o: %.s
-	$(CC) $(ASFLAGS) -c $< -o $@
--include $(DEPENDS)
+.PHONY: all
+all: $(TARGET).nds
+$(TARGET).elf: $(OFILES)
+$(TARGET).nds: $(TARGET).elf
 endif
