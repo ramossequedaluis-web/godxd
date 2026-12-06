@@ -18,6 +18,13 @@ jobs:
       - name: Convert supplied title image to DS bitmap
         run: grit gfx/title.png -gB16 -m! -ftc -o source/title
 
+      - name: Inspect generated bitmap symbols
+        run: |
+          echo "=== title.h ==="
+          cat source/title.h
+          echo "=== title.c symbols ==="
+          grep -nE '^(const|unsigned|static|#define)|title(Bitmap|Tiles|Map|Pal)' source/title.c | head -40
+
       - name: Compile Nintendo DS ROM
         run: make -j2
 
