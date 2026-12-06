@@ -83,40 +83,66 @@ static void drawTitleBitmap(void) {
     int x,y;
     const u16 cream=RGB15(27,25,18), gold=RGB15(25,19,8);
     const u16 dim=RGB15(14,14,11), red=RGB15(24,5,4);
+    const u16 wall=RGB15(8,9,8), dark=RGB15(3,5,5);
     if(!titlePixels) return;
+
+    /* Oficina fronteriza original: noche, ventanilla y escritorio. */
     for(y=0;y<192;++y) for(x=0;x<256;++x)
-        pixel(x,y,RGB15(3+y/48,4+y/64,4+y/80));
+        pixel(x,y,RGB15(3+y/55,4+y/70,4+y/85));
     frameRect(5,5,246,182,RGB15(13,14,11));
-    rect(12,12,232,168,RGB15(7,8,7));
-    rect(20,20,216,48,RGB15(4,7,8));
-    rect(20,60,216,2,RGB15(17,16,11));
-    for(x=28;x<232;x+=25) {
-        int h=8+((x*7)%20);
-        rect(x,62-h,13,h,RGB15(6,9,9));
-        rect(x+4,65-h,2,3,RGB15(17,15,8));
+    rect(12,12,232,168,wall);
+
+    /* Ventana nocturna y edificios lejanos. */
+    rect(145,19,83,62,dark);
+    frameRect(145,19,83,62,RGB15(18,17,11));
+    rect(185,20,2,60,RGB15(16,15,10));
+    rect(146,49,81,2,RGB15(16,15,10));
+    for(x=151;x<224;x+=13) {
+        int h=8+((x*5)%25);
+        rect(x,48-h,8,h,RGB15(5,8,8));
+        rect(x+2,49-h,2,2,RGB15(19,16,8));
     }
-    rect(25,78,206,3,RGB15(18,15,9));
-    rect(34,82,188,62,RGB15(12,10,7));
-    frameRect(34,82,188,62,RGB15(22,17,9));
-    rect(166,87,39,34,RGB15(25,23,17));
-    frameRect(166,87,39,34,RGB15(11,11,8));
-    for(y=95;y<115;y+=6) rect(172,y,25,1,RGB15(12,12,9));
-    rect(190,101,10,10,red);
-    rect(29,25,198,43,RGB15(7,9,8));
-    frameRect(29,25,198,43,RGB15(21,18,11));
-    textPixels(43,32,"PAPERS",cream,2);
-    textPixels(43,51,"PLEASE",gold,1);
-    textPixels(94,52,"DS",red,1);
-    rect(42,91,116,44,RGB15(7,8,6));
-    frameRect(42,91,116,44,RGB15(20,17,10));
+    rect(151,26,3,2,RGB15(23,20,12));
+    rect(211,34,2,2,RGB15(23,20,12));
+
+    /* Panel de cabecera con rótulo propio. */
+    rect(20,17,116,54,RGB15(6,8,7));
+    frameRect(20,17,116,54,RGB15(21,18,11));
+    textPixels(28,25,"PAPERS",cream,2);
+    textPixels(28,45,"PLEASE",gold,2);
+    rect(106,57,20,7,red);
+    textPixels(109,58,"DS",cream,1);
+
+    /* Mostrador, carpetas y lámpara. */
+    rect(20,84,216,84,RGB15(10,8,6));
+    rect(20,84,216,3,RGB15(23,17,9));
+    rect(164,94,57,38,RGB15(20,18,13));
+    frameRect(164,94,57,38,RGB15(8,8,6));
+    rect(170,100,45,25,RGB15(24,22,16));
+    rect(175,105,30,2,RGB15(9,10,8));
+    rect(175,111,35,2,RGB15(9,10,8));
+    rect(175,117,24,2,RGB15(9,10,8));
+    rect(188,136,24,3,RGB15(17,13,8));
+    rect(194,139,12,5,RGB15(17,13,8));
+    /* Sello rojo sobre un pequeño taco de madera. */
+    rect(197,145,17,8,RGB15(16,10,6));
+    rect(202,134,7,14,red);
+    rect(204,130,3,6,RGB15(23,20,13));
+    rect(195,151,22,2,gold);
+
+    /* Panel de selección separado del decorado. */
+    rect(27,78,126,73,RGB15(5,6,5));
+    frameRect(27,78,126,73,RGB15(21,17,10));
+    textPixels(36,84,"MENU",gold,1);
+    rect(35,94,110,1,RGB15(17,15,10));
     for(y=0;y<4;++y)
-        textPixels(59,96+y*9,titleItems[y],dim,1);
-    textPixels(42,151,"A START SELECCIONAR",cream,1);
-    textPixels(42,163,"FRONTERA 1982",gold,1);
-    frameRect(190,148,27,22,gold);
-    rect(198,153,11,12,red);
-    rect(202,150,3,18,cream);
-    rect(195,157,17,3,cream);
+        textPixels(44,101+y*10,titleItems[y],dim,1);
+
+    /* Etiquetas inferiores y pequeños detalles del puesto. */
+    rect(27,158,126,10,RGB15(6,7,6));
+    textPixels(32,160,"FRONTERA 1982",gold,1);
+    textPixels(166,160,"A START ELEGIR",cream,1);
+    frameRect(12,12,232,168,RGB15(11,12,9));
 }
 
 
