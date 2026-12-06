@@ -2,18 +2,19 @@
 #include "game.h"
 
 Game g_game;
-PrintConsole g_top_console;
 PrintConsole g_bottom_console;
+u16 *g_top_pixels;
 
 int main(void) {
-    videoSetMode(MODE_0_2D);
+    videoSetMode(MODE_5_2D | DISPLAY_BG3_ACTIVE);
     videoSetModeSub(MODE_0_2D);
 
     vramSetBankA(VRAM_A_MAIN_BG);
     vramSetBankC(VRAM_C_SUB_BG);
 
-    consoleInit(&g_top_console, 0, BgType_Text4bpp,
-                BgSize_T_256x256, 31, 0, true, true);
+    int topBg = bgInit(3, BgType_Bmp16, BgSize_B16_256x256, 0, 0);
+    g_top_pixels = (u16 *)bgGetGfxPtr(topBg);
+
     consoleInit(&g_bottom_console, 0, BgType_Text4bpp,
                 BgSize_T_256x256, 31, 0, false, true);
 
