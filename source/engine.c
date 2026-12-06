@@ -62,18 +62,21 @@ static void leaveTitleBitmap(void) {
 }
 static const char *titleItems[4] = {"NUEVA PARTIDA","CONTINUAR","OPCIONES","CREDITOS"};
 
-static void drawTitleSelection(int selection) {
+static void drawTitleSelection(int selection, bool selected) {
     const u16 cream=RGB15(27,25,18), gold=RGB15(25,19,8);
     const u16 dim=RGB15(14,14,11);
     int yy;
     if (!titlePixels || selection < 0 || selection > 3) return;
     yy = 96 + selection * 9;
-    /* Solo se limpia y repinta la fila seleccionada. */
+    /* Restaurar siempre una sola fila; resaltar solo la opción activa. */
     rect(47, yy-1, 106, 8, RGB15(7,8,6));
-    textPixels(59, yy, titleItems[selection], dim, 1);
-    rect(47, yy-1, 106, 8, RGB15(19,15,7));
-    textPixels(50, yy, ">", gold, 1);
-    textPixels(59, yy, titleItems[selection], cream, 1);
+    if (selected) {
+        rect(47, yy-1, 106, 8, RGB15(19,15,7));
+        textPixels(50, yy, ">", gold, 1);
+        textPixels(59, yy, titleItems[selection], cream, 1);
+    } else {
+        textPixels(59, yy, titleItems[selection], dim, 1);
+    }
 }
 
 static void drawTitleBitmap(void) {
@@ -258,11 +261,11 @@ void engineRender(const Game *game) {
         enterTitleBitmap();
         if (renderedTitleSelection == -1) {
             drawTitleBitmap();
-            drawTitleSelection((int)game->menuSelection);
+            drawTitleSelection((int)game->menuSelection, true);
             renderedTitleSelection = (int)game->menuSelection;
         } else if (renderedTitleSelection != (int)game->menuSelection) {
-            drawTitleSelection(renderedTitleSelection);
-            drawTitleSelection((int)game->menuSelection);
+            drawTitleSelection(renderedTitleSelection, false);
+            drawTitleSelection((int)game->menuSelection, true);
             renderedTitleSelection = (int)game->menuSelection;
         }
     } else {
