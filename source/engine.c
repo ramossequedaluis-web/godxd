@@ -101,6 +101,11 @@ static void drawMainMenuBitmap(int selection) {
     for (int i = 256 * 192; i < 256 * 256; ++i)
         titlePixels[i] = BIT(15);
 
+    /* Limpia por completo los separadores punteados de la imagen base.
+       Las franjas quedan debajo de las letras, sin tocar HISTORIA ni ETERNO. */
+    rect(86,156,84,4,RGB15(0,0,0));
+    rect(86,173,84,4,RGB15(0,0,0));
+
     /* Indicador dinámico: permite ver qué opción está seleccionada. */
     {
         const u16 red = RGB15(24, 4, 5);
