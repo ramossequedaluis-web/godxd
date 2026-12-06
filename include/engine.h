@@ -2,7 +2,18 @@
 #define PPDS_ENGINE_H
 #include <nds.h>
 #include <stdbool.h>
-typedef struct { unsigned int frame; bool running; } Game;
-typedef struct { u32 down,held; touchPosition touch; } Input;
-void engineInit(Game*); void engineUpdate(Game*,Input*); void engineRender(Game*); void inputPoll(Input*);
+typedef enum { SCENE_TITLE = 0, SCENE_DESK } Scene;
+typedef struct {
+    unsigned int frame;
+    unsigned int day;
+    unsigned int approved;
+    unsigned int denied;
+    bool running;
+    Scene scene;
+} Game;
+typedef struct { u32 down, held; touchPosition touch; } Input;
+void engineInit(Game *game);
+void engineUpdate(Game *game, const Input *input);
+void engineRender(const Game *game);
+void inputPoll(Input *input);
 #endif
