@@ -101,11 +101,6 @@ static void drawMainMenuBitmap(int selection) {
     for (int i = 256 * 192; i < 256 * 256; ++i)
         titlePixels[i] = BIT(15);
 
-    /* Elimina las líneas punteadas claras bajo HISTORIA y ETERNO.
-       La portada conserva el fondo negro y el texto original. */
-    rect(90,157,77,2,RGB15(0,0,0));
-    rect(90,174,77,2,RGB15(0,0,0));
-
     /* Indicador dinámico: permite ver qué opción está seleccionada. */
     {
         const u16 red = RGB15(24, 4, 5);
