@@ -60,7 +60,23 @@ static void leaveTitleBitmap(void) {
     titlePixels=NULL;
     renderedTitleSelection=-1;
 }
-static void drawTitleBitmap(const Game *game) {
+static const char *titleItems[4] = {"NUEVA PARTIDA","CONTINUAR","OPCIONES","CREDITOS"};
+
+static void drawTitleSelection(int selection) {
+    const u16 cream=RGB15(27,25,18), gold=RGB15(25,19,8);
+    const u16 dim=RGB15(14,14,11);
+    int yy;
+    if (!titlePixels || selection < 0 || selection > 3) return;
+    yy = 96 + selection * 9;
+    /* Solo se limpia y repinta la fila seleccionada. */
+    rect(47, yy-1, 106, 8, RGB15(7,8,6));
+    textPixels(59, yy, titleItems[selection], dim, 1);
+    rect(47, yy-1, 106, 8, RGB15(19,15,7));
+    textPixels(50, yy, ">", gold, 1);
+    textPixels(59, yy, titleItems[selection], cream, 1);
+}
+
+static void drawTitleBitmap(void) {
     int x,y;
     const u16 cream=RGB15(27,25,18), gold=RGB15(25,19,8);
     const u16 dim=RGB15(14,14,11), red=RGB15(24,5,4);
@@ -90,17 +106,8 @@ static void drawTitleBitmap(const Game *game) {
     textPixels(94,52,"DS",red,1);
     rect(42,91,116,44,RGB15(7,8,6));
     frameRect(42,91,116,44,RGB15(20,17,10));
-    {
-        const char *items[4]={"NUEVA PARTIDA","CONTINUAR","OPCIONES","CREDITOS"};
-        for(y=0;y<4;++y) {
-            int yy=96+y*9;
-            if((unsigned int)y==game->menuSelection) {
-                rect(47,yy-1,106,8,RGB15(19,15,7));
-                textPixels(50,yy,">",gold,1);
-                textPixels(59,yy,items[y],cream,1);
-            } else textPixels(59,yy,items[y],dim,1);
-        }
-    }
+    for(y=0;y<4;++y)
+        textPixels(59,96+y*9,titleItems[y],dim,1);
     textPixels(42,151,"A START SELECCIONAR",cream,1);
     textPixels(42,163,"FRONTERA 1982",gold,1);
     frameRect(190,148,27,22,gold);
@@ -249,8 +256,13 @@ void engineRender(const Game *game) {
 
     if (game->scene == SCENE_TITLE) {
         enterTitleBitmap();
-        if (renderedTitleSelection != (int)game->menuSelection) {
-            drawTitleBitmap(game);
+        if (renderedTitleSelection == -1) {
+            drawTitleBitmap();
+            drawTitleSelection((int)game->menuSelection);
+            renderedTitleSelection = (int)game->menuSelection;
+        } else if (renderedTitleSelection != (int)game->menuSelection) {
+            drawTitleSelection(renderedTitleSelection);
+            drawTitleSelection((int)game->menuSelection);
             renderedTitleSelection = (int)game->menuSelection;
         }
     } else {
