@@ -3,11 +3,12 @@
 #include <nds.h>
 #include <stdbool.h>
 #define APPLICANTS_PER_DAY 5
-typedef enum { SCENE_TITLE=0, SCENE_NEWSPAPER, SCENE_LOTTERY, SCENE_DESK } Scene;
+typedef enum { SCENE_TITLE=0, SCENE_NEWSPAPER, SCENE_LOTTERY, SCENE_DESK, SCENE_RESULT } Scene;
 typedef struct {
     unsigned int frame, day, approved, denied;
     unsigned int applicantIndex, processedToday;
     bool running;
+    bool lastDecisionCorrect, lastDecisionApprove;
     Scene scene;
 } Game;
 typedef struct { u32 down, held; touchPosition touch; } Input;
