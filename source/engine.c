@@ -9,6 +9,7 @@ static bool titleBitmapMode = false;
 static int titleBg = -1;
 static u16 *titlePixels = NULL;
 static int renderedTitleSelection = -1;
+static int renderedModeSelection = -1;
 
 static void pixel(int x, int y, u16 color) {
     if (titlePixels && x >= 0 && x < 256 && y >= 0 && y < 192)
@@ -50,6 +51,7 @@ static void enterTitleBitmap(void) {
     titlePixels=(u16*)bgGetGfxPtr(titleBg);
     titleBitmapMode=true;
     renderedTitleSelection=-1;
+    renderedModeSelection=-1;
 }
 static void leaveTitleBitmap(void) {
     if(!titleBitmapMode) return;
@@ -118,9 +120,9 @@ static void drawMainMenuBitmap(void) {
     textPixels(107,164,"ETERNO",RGB15(20,20,20),1);
     for(y=90;y<166;y+=4) pixel(y,174,RGB15(12,12,12));
     if(renderedTitleSelection==0) {
-        textPixels(91,147,">",RGB15(25,25,25),1);
+        rect(94,149,5,2,RGB15(25,25,25)); rect(97,147,2,6,RGB15(25,25,25));
     } else if(renderedTitleSelection==1) {
-        textPixels(97,164,">",RGB15(25,25,25),1);
+        rect(100,166,5,2,RGB15(25,25,25)); rect(103,164,2,6,RGB15(25,25,25));
     }
 }
 static void drawModeMenuBitmap(int selection) {
@@ -177,6 +179,7 @@ void engineInit(Game *game) {
     game->applicantIndex = 0;
     game->processedToday = 0;
     game->menuSelection = 0;
+    game->modeSelection = 0;
     game->running = true;
     game->lastDecisionCorrect = false;
     game->lastDecisionApprove = false;
@@ -300,11 +303,14 @@ void engineRender(const Game *game) {
         enterTitleBitmap();
         if (game->scene == SCENE_TITLE) {
             if (renderedTitleSelection != (int)game->menuSelection || renderedTitleSelection < 0) {
-                drawMainMenuBitmap();
                 renderedTitleSelection=(int)game->menuSelection;
+                drawMainMenuBitmap();
             }
         } else {
-            drawModeMenuBitmap((int)game->menuSelection);
+            if (renderedModeSelection != (int)game->menuSelection || renderedModeSelection < 0) {
+                drawModeMenuBitmap((int)game->menuSelection);
+                renderedModeSelection=(int)game->menuSelection;
+            }
             renderedTitleSelection=-1;
         }
     } else {
