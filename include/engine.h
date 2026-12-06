@@ -2,17 +2,9 @@
 #define PPDS_ENGINE_H
 #include <nds.h>
 #include <stdbool.h>
-typedef enum {
-    SCENE_TITLE = 0,
-    SCENE_NEWSPAPER,
-    SCENE_LOTTERY,
-    SCENE_DESK
-} Scene;
+typedef enum { SCENE_TITLE=0, SCENE_NEWSPAPER, SCENE_LOTTERY, SCENE_DESK } Scene;
 typedef struct {
-    unsigned int frame;
-    unsigned int day;
-    unsigned int approved;
-    unsigned int denied;
+    unsigned int frame, day, approved, denied;
     bool running;
     Scene scene;
 } Game;

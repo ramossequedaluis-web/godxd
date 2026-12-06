@@ -1,27 +1,23 @@
-# PapersPleaseDS
+# PapersPleaseDS — Fase 5
 
-Proyecto homebrew original para Nintendo DSi XL, escrito en C con devkitPro/libnds.
+Prototipo homebrew para Nintendo DS/DSi XL en C con devkitPro/libnds.
 
-## Flujo de pruebas
-1. Compilar el archivo NDS.
-2. Probar primero en melonDS.
-3. Corregir errores de pantalla, controles y estabilidad.
-4. Solo después probar en Nintendo DSi XL con TWiLight Menu++.
+## Añadido en fase 5
+- Fondos bitmap 16-bit dibujados por código para las dos pantallas.
+- Puesto fronterizo con pared, ventanilla y mostrador.
+- Solicitante ilustrado con pixel art procedural original.
+- Documento de viaje con paneles, campos y zona de retrato.
+- Botones visuales de aprobar y denegar.
+- Menús, periódico y aviso con fondos propios.
+- Textos de interfaz acortados para evitar desbordamientos.
 
-## Fase 4
-Se incorporan tres escenas navegables: menú inicial, portada de periódico ficticia y aviso de selección laboral. La mesa de inspección ahora separa visualmente ventanilla/retrato y documento/sellos entre las dos pantallas. Se usan nombres, fechas y documentos inventados, junto con gráficos de texto provisionales.
+Los gráficos son provisionales y originales; no se incorporan sprites, retratos ni recursos extraídos del juego comercial.
 
 ## Controles
-- Menú: A, START o toque para continuar.
-- Periódico y aviso: A, B, START o toque para avanzar.
-- Inspección: A aprobar, B denegar.
-- Inspección táctil: mitad izquierda de la pantalla inferior para aprobar; mitad derecha para denegar.
-- START en la mesa: volver al menú.
+- Menú: A/START/toque.
+- Periódico y aviso: A/B/START/toque.
+- Inspección: A aprobar, B denegar; toque izquierda/derecha.
+- START: volver al menú.
 
-## Pendiente
-Sprites propios, retratos ilustrados, documentos gráficos, sellos animados, audio, reglas de inspección, progresión y guardado persistente.
-
-## Compilar
-Desde un entorno con devkitPro instalado: `make`.
-
-No se incluyen recursos originales protegidos de Papers, Please. Se usarán recursos propios o autorizados.
+## Pruebas
+Compilar con `make`. Probar primero en melonDS y, solo tras validar, en DSi XL.
