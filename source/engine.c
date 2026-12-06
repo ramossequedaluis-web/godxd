@@ -93,12 +93,26 @@ static void drawEagle(void) {
 static void drawMainMenuBitmap(int selection) {
     if (!titlePixels) return;
 
-    /* Grit genera un bitmap lineal de 16 bits: copiarlo sin reordenar tiles. */
-    dmaCopy(titleBitmap, titlePixels, titleBitmapLen);
-
-    /* El fondo de la pantalla bitmap mide 256x256; completar en negro. */
-    for (int i = 256 * 192; i < 256 * 256; ++i)
-        titlePixels[i] = BIT(15);
+    /* Grit exporta titleTiles en bloques 8x8; convertirlos a bitmap lineal. */
+    {
+        const u16 *src = (const u16 *)titleTiles;
+        int tileX, tileY, px, py;
+        for (tileY = 0; tileY < 24; ++tileY) {
+            for (tileX = 0; tileX < 32; ++tileX) {
+                unsigned int tileBase = (unsigned int)(tileY * 32 + tileX) * 64;
+                for (py = 0; py < 8; ++py) {
+                    for (px = 0; px < 8; ++px) {
+                        unsigned int srcIndex = tileBase + (unsigned int)(py * 8 + px);
+                        unsigned int dstIndex = (unsigned int)(tileY * 8 + py) * 256
+                                              + (unsigned int)(tileX * 8 + px);
+                        titlePixels[dstIndex] = src[srcIndex] | BIT(15);
+                    }
+                }
+            }
+        }
+        for (int i = 256 * 192; i < 256 * 256; ++i)
+            titlePixels[i] = BIT(15);
+    }
 
     /* Indicador dinámico: permite ver qué opción está seleccionada. */
     {
