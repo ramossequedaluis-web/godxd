@@ -2,6 +2,7 @@
 #include <nds/arm9/console.h>
 #include <stdio.h>
 #include <string.h>
+#include "title.h"
 
 static PrintConsole topConsole, bottomConsole;
 
@@ -90,41 +91,11 @@ static void drawEagle(void) {
     rect(137,42,10,3,RGB15(0,0,0));
 }
 static void drawMainMenuBitmap(void) {
-    int y;
-    const u16 green=RGB15(11,14,11), deep=RGB15(5,9,5);
-    if(!titlePixels) return;
-    rect(0,0,256,192,RGB15(0,0,0));
-    /* Insignia central: bandas laterales y triángulo rojo invertido. */
-    for(y=0;y<3;++y) {
-        int yy=26+y*7;
-        rect(83,yy,23,4,RGB15(7,9,7));
-        rect(150,yy,23,4,RGB15(7,9,7));
-    }
-    /* Escudo triangular 44 x 24 aprox. */
-    {
-        int row;
-        for(row=0;row<24;++row) {
-            int half=22-(row*22/24);
-            rect(128-half,26+row,half*2,1,RGB15(24,5,5));
-        }
-    }
-    drawEagle();
-    /* Letras en relieve, caras blancas y profundidad verde grisácea. */
-    drawLabel3D(65,51,"PAPERS",3);
-    rect(188,69,3,2,RGB15(31,31,31)); /* coma */
-    rect(188,72,2,2,RGB15(31,31,31));
-    drawLabel3D(36,75,"PLEASE",5);
-    /* Menú fino, centrado y sin paneles ni decoración de fondo. */
-    textPixels(101,147,"HISTORIA",RGB15(20,20,20),1);
-    for(y=90;y<166;y+=4) pixel(y,157,RGB15(12,12,12));
-    textPixels(107,164,"ETERNO",RGB15(20,20,20),1);
-    for(y=90;y<166;y+=4) pixel(y,174,RGB15(12,12,12));
-    if(renderedTitleSelection==0) {
-        rect(94,149,5,2,RGB15(25,25,25)); rect(97,147,2,6,RGB15(25,25,25));
-    } else if(renderedTitleSelection==1) {
-        rect(100,166,5,2,RGB15(25,25,25)); rect(103,164,2,6,RGB15(25,25,25));
-    }
+    if (!titlePixels) return;
+    /* Imagen original completa: no se redibujan ni sustituyen sus elementos. */
+    dmaCopy(titleBitmap, titlePixels, 256 * 192 * sizeof(u16));
 }
+
 static void drawModeMenuBitmap(int selection) {
     int i;
     if(!titlePixels) return;
@@ -378,6 +349,7 @@ void engineRender(const Game *game) {
 
     consoleSelect(&bottomConsole);
     consoleClear();
+    if (game->scene == SCENE_TITLE || game->scene == SCENE_MODE_MENU) return;
     switch (game->scene) {
         case SCENE_TITLE:
             printf("\n\n       PAPERS, PLEASE\n\n   HISTORIA       ETERNO");
