@@ -1,26 +1,22 @@
 #include <nds.h>
+#include "engine.h"
 
 int main(void) {
-    videoSetMode(MODE_5_2D);
+    Game game;
+    Input input = {0};
+
+    videoSetMode(MODE_0_2D);
+    videoSetModeSub(MODE_0_2D);
     vramSetBankA(VRAM_A_MAIN_BG);
+    vramSetBankC(VRAM_C_SUB_BG);
 
-    int bg = bgInit(2, BgType_Bmp16, BgSize_B16_256x256, 0, 0);
-    u16 *pixels = (u16 *)bgGetGfxPtr(bg);
+    engineInit(&game);
 
-    if (pixels) {
-        for (int y = 0; y < 192; y++) {
-            u16 color;
-            if (y < 64)       color = RGB15(31, 0, 0) | BIT(15);
-            else if (y < 128) color = RGB15(0, 31, 0) | BIT(15);
-            else              color = RGB15(0, 0, 31) | BIT(15);
-
-            for (int x = 0; x < 256; x++) {
-                pixels[y * 256 + x] = color;
-            }
-        }
-    }
-
-    while (1) {
+    while (game.running) {
+        scanKeys();
+        inputPoll(&input);
+        engineUpdate(&game, &input);
+        engineRender(&game);
         swiWaitForVBlank();
     }
 
