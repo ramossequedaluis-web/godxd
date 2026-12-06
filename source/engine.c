@@ -11,6 +11,7 @@ static int titleBg = -1;
 static u16 *titlePixels = NULL;
 static int renderedTitleSelection = -1;
 static int renderedModeSelection = -1;
+static int renderedModeType = -1;
 
 static void pixel(int x, int y, u16 color) {
     if (titlePixels && x >= 0 && x < 256 && y >= 0 && y < 192)
@@ -53,6 +54,7 @@ static void enterTitleBitmap(void) {
     titleBitmapMode=true;
     renderedTitleSelection=-1;
     renderedModeSelection=-1;
+    renderedModeType=-1;
 }
 static void leaveTitleBitmap(void) {
     if(!titleBitmapMode) return;
@@ -62,6 +64,7 @@ static void leaveTitleBitmap(void) {
     titleBitmapMode=false;
     titlePixels=NULL;
     renderedTitleSelection=-1;
+    renderedModeType=-1;
 }
 static const char *titleItems[2] = {"HISTORIA","ETERNO"};
 static const char *modeItems[4] = {"NUEVA PARTIDA","CONTINUAR","OPCIONES","VOLVER"};
@@ -110,36 +113,44 @@ static void drawMainMenuBitmap(int selection) {
 
 static void drawModeMenuBitmap(int selection, int mode) {
     int i;
+    const u16 black = RGB15(0,0,0);
     const u16 white = RGB15(31,31,31);
-    const u16 soft = RGB15(22,24,22);
-    const u16 muted = RGB15(13,16,13);
-    const u16 green = RGB15(8,12,8);
-    const u16 red = RGB15(24,4,5);
+    const u16 bright = RGB15(24,26,24);
+    const u16 normal = RGB15(20,22,20);
+    const u16 panel = RGB15(5,8,5);
+    const u16 border = RGB15(13,17,13);
+    const u16 red = RGB15(25,4,5);
     const char *heading = mode == 0 ? "HISTORIA" : "ETERNO";
+    int headingWidth = (mode == 0 ? 8 : 6) * 18 - 3;
 
     if(!titlePixels) return;
-    rect(0,0,256,192,RGB15(0,0,0));
+    rect(0,0,256,192,black);
 
-    /* Encabezado limpio: tipografía bitmap de píxel, sin escalado borroso. */
-    textPixels(83,12,"PAPERS, PLEASE",soft,1);
-    rect(24,28,208,1,RGB15(10,13,10));
-    textPixels(mode == 0 ? 80 : 92,39,heading,white,2);
-    rect(48,59,160,1,RGB15(12,16,12));
-    textPixels(94,66,"SELECCIONA",soft,1);
+    /* Marco y cabecera: todo se dibuja directamente en píxeles 1:1. */
+    frameRect(7,7,242,178,RGB15(7,10,7));
+    textPixels(83,15,"PAPERS, PLEASE",bright,1);
+    rect(22,29,212,1,border);
 
-    /* Cuatro opciones en filas independientes, con marco para la selección. */
+    /* Título grande, centrado y sin suavizado ni interpolación. */
+    textPixels((256-headingWidth)/2,38,heading,white,3);
+    rect(42,66,172,1,border);
+    textPixels(92,72,"SELECCIONA",bright,1);
+
+    /* Paneles independientes para que se lea como un menú y no como texto corrido. */
     for(i=0;i<4;++i) {
-        int yy = 82 + i*25;
+        int yy = 88 + i*22;
         if(i == selection) {
-            rect(25,yy,206,22,green);
-            frameRect(25,yy,206,22,RGB15(14,19,14));
-            rect(30,yy+5,3,12,red);
-            textPixels(45,yy+7,modeItems[i],white,2);
+            rect(24,yy,208,19,panel);
+            frameRect(24,yy,208,19,RGB15(18,22,18));
+            rect(29,yy+4,3,11,red);
+            textPixels(43,yy+5,modeItems[i],white,2);
         } else {
-            textPixels(45,yy+7,modeItems[i],muted,2);
+            textPixels(43,yy+5,modeItems[i],normal,2);
         }
     }
-    rect(24,183,208,1,RGB15(10,13,10));
+
+    rect(22,178,212,1,border);
+    textPixels(67,183,"A: ELEGIR   B: VOLVER",bright,1);
 }
 
 typedef struct {
@@ -305,9 +316,12 @@ void engineRender(const Game *game) {
                 drawMainMenuBitmap((int)game->menuSelection);
             }
         } else {
-            if (renderedModeSelection != (int)game->menuSelection || renderedModeSelection < 0) {
+            if (renderedModeSelection != (int)game->menuSelection ||
+                renderedModeType != (int)game->modeSelection ||
+                renderedModeSelection < 0) {
                 drawModeMenuBitmap((int)game->menuSelection, (int)game->modeSelection);
                 renderedModeSelection=(int)game->menuSelection;
+                renderedModeType=(int)game->modeSelection;
             }
             renderedTitleSelection=-1;
         }
