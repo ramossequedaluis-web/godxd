@@ -1,6 +1,7 @@
 #include "engine.h"
 #include <nds/arm9/console.h>
 #include <stdio.h>
+#include <string.h>
 
 static PrintConsole topConsole, bottomConsole;
 
@@ -46,17 +47,8 @@ void engineInit(Game *game) {
 }
 
 static bool documentIsValid(const Applicant *person) {
-    /* Regla inicial del dia 1: el documento debe seguir vigente
-       en la fecha ficticia 1982.11.23. */
-    return person->expiry[0] > '1' ||
-           (person->expiry[0] == '1' && person->expiry[1] > '9') ||
-           (person->expiry[0] == '1' && person->expiry[1] == '9' &&
-            (person->expiry[2] > '8' ||
-             (person->expiry[2] == '8' &&
-              (person->expiry[3] > '2' ||
-               (person->expiry[3] == '2' &&
-                (person->expiry[5] > '1' ||
-                 (person->expiry[5] == '1' && person->expiry[6] >= '2')))))));
+    /* Regla inicial: documento vigente al 23-11-1982. */
+    return strcmp(person->expiry, "1982.11.23") >= 0;
 }
 
 static void decideApplicant(Game *game, bool approve) {
