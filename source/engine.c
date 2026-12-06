@@ -318,6 +318,8 @@ void engineRender(const Game *game) {
             break;
     }
 
+    }
+
     consoleSelect(&bottomConsole);
     consoleClear();
 
