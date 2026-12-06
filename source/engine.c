@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "title.h"
+#include "desk.h"
 
 static PrintConsole topConsole, bottomConsole;
 
@@ -93,6 +94,13 @@ static void drawEagle(void) {
     rect(109,42,10,3,RGB15(0,0,0));
     rect(137,42,10,3,RGB15(0,0,0));
 }
+static void drawDeskBitmap(void) {
+    if (!titlePixels) return;
+    dmaCopy(deskBitmap, titlePixels, deskBitmapLen);
+    for (int i = 256 * 192; i < 256 * 256; ++i)
+        titlePixels[i] = BIT(15);
+}
+
 static void drawMainMenuBitmap(int selection) {
     if (!titlePixels) return;
 
@@ -340,14 +348,14 @@ void engineRender(const Game *game) {
     person = currentApplicant(game);
     valid = documentIsValid(person);
 
-    if (game->scene == SCENE_TITLE || game->scene == SCENE_MODE_MENU) {
+    if (game->scene == SCENE_TITLE || game->scene == SCENE_MODE_MENU || game->scene == SCENE_DESK) {
         enterTitleBitmap();
         if (game->scene == SCENE_TITLE) {
             if (renderedTitleSelection != (int)game->menuSelection || renderedTitleSelection < 0) {
                 renderedTitleSelection=(int)game->menuSelection;
                 drawMainMenuBitmap((int)game->menuSelection);
             }
-        } else {
+        } else if (game->scene == SCENE_MODE_MENU) {
             if (renderedModeSelection != (int)game->menuSelection ||
                 renderedModeType != (int)game->modeSelection ||
                 renderedModeSelection < 0) {
@@ -356,6 +364,10 @@ void engineRender(const Game *game) {
                 renderedModeType=(int)game->modeSelection;
             }
             renderedTitleSelection=-1;
+        } else {
+            drawDeskBitmap();
+            renderedTitleSelection=-1;
+            renderedModeSelection=-1;
         }
     } else {
         leaveTitleBitmap();
