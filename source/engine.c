@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "title.h"
-#include "desk.h"
 
 static PrintConsole topConsole, bottomConsole;
 
@@ -95,10 +94,21 @@ static void drawEagle(void) {
     rect(137,42,10,3,RGB15(0,0,0));
 }
 static void drawDeskBitmap(void) {
-    if (!titlePixels) return;
-    dmaCopy(deskBitmap, titlePixels, deskBitmapLen);
-    for (int i = 256 * 192; i < 256 * 256; ++i)
-        titlePixels[i] = BIT(15);
+    const u16 wall=RGB15(8,10,10), rail=RGB15(14,16,15), glass=RGB15(5,7,10);
+    const u16 skin=RGB15(18,17,15), hair=RGB15(3,4,7), coat=RGB15(5,7,12);
+    const u16 desk=RGB15(10,14,11), trim=RGB15(18,22,18), paper=RGB15(24,23,19);
+    rect(0,0,256,192,wall);
+    rect(10,8,236,108,glass); frameRect(8,6,240,114,rail);
+    for(int y=18;y<108;y+=13) rect(12,y,232,2,rail);
+    rect(112,20,32,10,hair); rect(104,28,48,35,hair);
+    rect(108,31,40,30,skin); rect(105,42,5,14,hair); rect(146,42,5,14,hair);
+    rect(115,43,7,3,hair); rect(135,43,7,3,hair); rect(126,50,4,5,hair);
+    rect(117,61,22,8,skin); rect(96,70,64,42,coat);
+    rect(122,72,12,32,paper); rect(126,72,4,32,rail);
+    rect(0,115,256,77,desk); rect(0,115,256,5,trim); rect(0,184,256,8,rail);
+    rect(10,121,5,58,trim); rect(241,121,5,58,trim);
+    frameRect(19,127,218,47,trim); textPixels(25,133,"PAPERS PLEASE",paper,1);
+    textPixels(25,151,"INSPECTION DESK",paper,1);
 }
 
 static void drawMainMenuBitmap(int selection) {
