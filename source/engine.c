@@ -92,8 +92,26 @@ static void drawEagle(void) {
 }
 static void drawMainMenuBitmap(void) {
     if (!titlePixels) return;
-    /* Imagen original completa: no se redibujan ni sustituyen sus elementos. */
-    dmaCopy(titleTiles, titlePixels, titleTilesLen);
+    /* Grit entrega los pixeles de 16 bits ordenados en bloques de 8x8.
+       El fondo bitmap de DS espera filas lineales: reordenamos cada bloque. */
+    const u16 *src = (const u16 *)titleTiles;
+    int tileX, tileY, px, py;
+    for (tileY = 0; tileY < 24; ++tileY) {
+        for (tileX = 0; tileX < 32; ++tileX) {
+            unsigned int tileBase = (unsigned int)(tileY * 32 + tileX) * 64;
+            for (py = 0; py < 8; ++py) {
+                for (px = 0; px < 8; ++px) {
+                    unsigned int srcIndex = tileBase + (unsigned int)(py * 8 + px);
+                    unsigned int dstIndex = (unsigned int)(tileY * 8 + py) * 256
+                                          + (unsigned int)(tileX * 8 + px);
+                    titlePixels[dstIndex] = src[srcIndex] | BIT(15);
+                }
+            }
+        }
+    }
+    /* Completa en negro la zona inferior no ocupada por la imagen 256x192. */
+    for (int y = 192 * 256; y < 256 * 256; ++y)
+        titlePixels[y] = BIT(15);
 }
 
 static void drawModeMenuBitmap(int selection) {
