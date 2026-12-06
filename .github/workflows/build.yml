@@ -16,7 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Convert supplied title image to DS bitmap
-        run: grit gfx/title.png -gB16 -m! -ftc -o source/title
+        run: grit gfx/title.png -gb -gB16 -gT! -m! -ftc -o source/title
 
       - name: Inspect generated bitmap symbols
         run: |
