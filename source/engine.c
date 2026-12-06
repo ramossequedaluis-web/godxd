@@ -5,6 +5,108 @@
 
 static PrintConsole topConsole, bottomConsole;
 
+static bool titleBitmapMode = false;
+static int titleBg = -1;
+static u16 *titlePixels = NULL;
+
+static void pixel(int x, int y, u16 color) {
+    if (titlePixels && x >= 0 && x < 256 && y >= 0 && y < 192)
+        titlePixels[y * 256 + x] = color;
+}
+static void rect(int x, int y, int w, int h, u16 color) {
+    int xx, yy;
+    for (yy=y; yy<y+h; ++yy) for (xx=x; xx<x+w; ++xx) pixel(xx,yy,color);
+}
+static void frameRect(int x,int y,int w,int h,u16 color) {
+    rect(x,y,w,2,color); rect(x,y+h-2,w,2,color);
+    rect(x,y,2,h,color); rect(x+w-2,y,2,h,color);
+}
+static const unsigned char font5x7[38][7] = {
+{14,17,17,31,17,17,17},{30,17,17,30,17,17,30},{14,17,16,16,16,17,14},{30,17,17,17,17,17,30},{31,16,16,30,16,16,31},{31,16,16,30,16,16,16},{14,17,16,23,17,17,15},{17,17,17,31,17,17,17},{14,4,4,4,4,4,14},{7,2,2,2,18,18,12},{17,18,20,24,20,18,17},{16,16,16,16,16,16,31},{17,27,21,21,17,17,17},{17,25,21,19,17,17,17},{14,17,17,17,17,17,14},{30,17,17,30,16,16,16},{14,17,17,17,21,18,13},{30,17,17,30,20,18,17},{15,16,16,14,1,1,30},{31,4,4,4,4,4,4},{17,17,17,17,17,17,14},{17,17,17,17,17,10,4},{17,17,17,21,21,21,10},{17,17,10,4,10,17,17},{17,17,10,4,4,4,4},{31,1,2,4,8,16,31},
+{14,17,19,21,25,17,14},{4,12,4,4,4,4,14},{14,17,1,2,4,8,31},{30,1,1,14,1,1,30},{2,6,10,18,31,2,2},{31,16,16,30,1,1,30},{14,16,16,30,17,17,14},{31,1,2,4,8,8,8},{14,17,17,14,17,17,14},{14,17,17,15,1,1,14},{0,0,0,0,0,0,0},{0,0,0,4,0,4,0}
+};
+static int glyph(char ch) {
+    if(ch>='A'&&ch<='Z') return ch-'A';
+    if(ch>='0'&&ch<='9') return 26+ch-'0';
+    if(ch=='.') return 36;
+    return 37;
+}
+static void textPixels(int x,int y,const char *s,u16 color,int scale) {
+    while(*s) {
+        if(*s==' ') { x+=4*scale; ++s; continue; }
+        int g=glyph(*s++), row,col;
+        for(row=0;row<7;++row) for(col=0;col<5;++col)
+            if(font5x7[g][row]&(1<<(4-col)))
+                rect(x+col*scale,y+row*scale,scale,scale,color);
+        x+=6*scale;
+    }
+}
+static void enterTitleBitmap(void) {
+    if(titleBitmapMode) return;
+    videoSetMode(MODE_5_2D);
+    vramSetBankA(VRAM_A_MAIN_BG);
+    titleBg=bgInit(3,BgType_Bmp16,BgSize_B16_256x256,0,0);
+    titlePixels=(u16*)bgGetGfxPtr(titleBg);
+    titleBitmapMode=true;
+}
+static void leaveTitleBitmap(void) {
+    if(!titleBitmapMode) return;
+    videoSetMode(MODE_0_2D);
+    vramSetBankA(VRAM_A_MAIN_BG);
+    consoleInit(&topConsole,0,BgType_Text4bpp,BgSize_T_256x256,31,0,true,true);
+    titleBitmapMode=false;
+    titlePixels=NULL;
+}
+static void drawTitleBitmap(const Game *game) {
+    int x,y;
+    const u16 cream=RGB15(27,25,18), gold=RGB15(25,19,8);
+    const u16 dim=RGB15(14,14,11), red=RGB15(24,5,4);
+    if(!titlePixels) return;
+    for(y=0;y<192;++y) for(x=0;x<256;++x)
+        pixel(x,y,RGB15(3+y/48,4+y/64,4+y/80));
+    frameRect(5,5,246,182,RGB15(13,14,11));
+    rect(12,12,232,168,RGB15(7,8,7));
+    rect(20,20,216,48,RGB15(4,7,8));
+    rect(20,60,216,2,RGB15(17,16,11));
+    for(x=28;x<232;x+=25) {
+        int h=8+((x*7)%20);
+        rect(x,62-h,13,h,RGB15(6,9,9));
+        rect(x+4,65-h,2,3,RGB15(17,15,8));
+    }
+    rect(25,78,206,3,RGB15(18,15,9));
+    rect(34,82,188,62,RGB15(12,10,7));
+    frameRect(34,82,188,62,RGB15(22,17,9));
+    rect(166,87,39,34,RGB15(25,23,17));
+    frameRect(166,87,39,34,RGB15(11,11,8));
+    for(y=95;y<115;y+=6) rect(172,y,25,1,RGB15(12,12,9));
+    rect(190,101,10,10,red);
+    rect(29,25,198,43,RGB15(7,9,8));
+    frameRect(29,25,198,43,RGB15(21,18,11));
+    textPixels(43,32,"PAPERS",cream,2);
+    textPixels(43,51,"PLEASE",gold,1);
+    textPixels(94,52,"DS",red,1);
+    rect(42,91,116,44,RGB15(7,8,6));
+    frameRect(42,91,116,44,RGB15(20,17,10));
+    {
+        const char *items[4]={"NUEVA PARTIDA","CONTINUAR","OPCIONES","CREDITOS"};
+        for(y=0;y<4;++y) {
+            int yy=96+y*9;
+            if((unsigned int)y==game->menuSelection) {
+                rect(47,yy-1,106,8,RGB15(19,15,7));
+                textPixels(50,yy,">",gold,1);
+                textPixels(59,yy,items[y],cream,1);
+            } else textPixels(59,yy,items[y],dim,1);
+        }
+    }
+    textPixels(42,151,"A START SELECCIONAR",cream,1);
+    textPixels(42,163,"FRONTERA 1982",gold,1);
+    frameRect(190,148,27,22,gold);
+    rect(198,153,11,12,red);
+    rect(202,150,3,18,cream);
+    rect(195,157,17,3,cream);
+}
+
+
 typedef struct {
     const char *name;
     const char *alias;
@@ -31,7 +133,6 @@ static const Applicant *currentApplicant(const Game *game) {
 }
 
 void engineInit(Game *game) {
-    consoleInit(&topConsole, 0, BgType_Text4bpp, BgSize_T_256x256, 31, 0, true, true);
     consoleInit(&bottomConsole, 0, BgType_Text4bpp, BgSize_T_256x256, 31, 0, false, true);
 
     game->frame = 0;
@@ -144,20 +245,17 @@ void engineRender(const Game *game) {
     person = currentApplicant(game);
     valid = documentIsValid(person);
 
-    consoleSelect(&topConsole);
-    consoleClear();
+    if (game->scene == SCENE_TITLE) {
+        enterTitleBitmap();
+        drawTitleBitmap(game);
+    } else {
+        leaveTitleBitmap();
+        consoleSelect(&topConsole);
+        consoleClear();
+    }
 
+    if (game->scene != SCENE_TITLE) {
     switch (game->scene) {
-        case SCENE_TITLE:
-            printf("\n\n       PAPERS, PLEASE DS\n");
-            printf("      LA FRONTERA TE ESPERA\n\n");
-            printf("%s NUEVA PARTIDA\n", game->menuSelection == 0 ? ">" : " ");
-            printf("%s CONTINUAR\n", game->menuSelection == 1 ? ">" : " ");
-            printf("%s OPCIONES\n", game->menuSelection == 2 ? ">" : " ");
-            printf("%s CREDITOS\n\n", game->menuSelection == 3 ? ">" : " ");
-            printf("   ARRIBA/ABAJO: ELEGIR\n");
-            printf("      A: CONFIRMAR");
-            break;
         case SCENE_OPTIONS:
             printf("\n\n          OPCIONES\n\n");
             printf("  Configuracion en desarrollo.\n\n");
@@ -220,6 +318,83 @@ void engineRender(const Game *game) {
             break;
     }
 
+    consoleSelect(&bottomConsole);
+    consoleClear();
+
+    switch (game->scene) {
+        case SCENE_TITLE:
+            printf("\n\n   PUESTO FRONTERIZO\n   A: ACEPTAR");
+            break;
+        case SCENE_OPTIONS:
+            printf("\n\n       CONFIGURACION\n\n");
+            printf("   Sonido: PROXIMAMENTE\n");
+            printf("   Idioma: ESPANOL\n\n");
+            printf("   B: REGRESAR");
+            break;
+        case SCENE_CREDITS:
+            printf("\n\n         CREDITOS\n\n");
+            printf("   Juego original independiente\n");
+            printf("   para Nintendo DS / DSi.\n\n");
+            printf("   B: REGRESAR");
+            break;
+
+        case SCENE_NEWSPAPER:
+            printf("\n\n      RESUMEN DEL DIA\n");
+            printf("      La frontera vuelve a abrir.\n\n");
+            printf("      A / TOQUE: CONTINUAR");
+            break;
+
+        case SCENE_LOTTERY:
+            printf("\n\n      NOTIFICACION\n");
+            printf("      Tu nuevo empleo te espera.\n\n");
+            printf("      A / TOQUE: SIGUIENTE");
+            break;
+
+        case SCENE_DESK:
+            printf("DOCUMENTO DE VIAJE\n");
+            printf("------------------------------\n");
+            printf("PAIS: %s\n", person->country);
+            printf("NOMBRE: %s\n", person->name);
+            printf("SEXO: %s\n", person->sex);
+            printf("NACIMIENTO: %s\n", person->birth);
+            printf("VENCIMIENTO: %s\n", person->expiry);
+            printf("FECHA ACTUAL: 1982.11.23\n");
+            printf("------------------------------\n");
+            printf("ESTADO: %s\n", valid ? "VIGENTE" : "VENCIDO");
+            printf("\nA: APROBAR\n");
+            printf("B: DENEGAR\n");
+            printf("\nHECHOS: %u/%u\n",
+                   game->processedToday, APPLICANTS_PER_DAY);
+            printf("Aprobados: %u\n", game->approved);
+            printf("Denegados: %u", game->denied);
+            break;
+
+        case SCENE_RESULT:
+            printf("EXPLICACION DE LA DECISION\n");
+            printf("------------------------------\n");
+            printf("FECHA DE HOY: 1982.11.23\n");
+            printf("VENCE: %s\n", person->expiry);
+            if (valid) {
+                printf("El documento NO ha vencido.\n");
+                printf("La respuesta correcta era:\n");
+                printf("A: APROBAR");
+            } else {
+                printf("El documento ya estaba vencido.\n");
+                printf("La respuesta correcta era:\n");
+                printf("B: DENEGAR");
+            }
+            printf("\n\nA / B: SIGUIENTE");
+            break;
+    }
+}
+
+void inputPoll(Input *input) {
+    input->down = keysDown();
+    input->held = keysHeld();
+    touchRead(&input->touch);
+}
+
+    }
     consoleSelect(&bottomConsole);
     consoleClear();
 
