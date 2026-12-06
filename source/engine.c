@@ -240,7 +240,6 @@ void engineUpdate(Game *game, const Input *input) {
 void engineRender(const Game *game) {
     const Applicant *person;
     bool valid;
-
     if (!game) return;
     person = currentApplicant(game);
     valid = documentIsValid(person);
@@ -252,77 +251,67 @@ void engineRender(const Game *game) {
         leaveTitleBitmap();
         consoleSelect(&topConsole);
         consoleClear();
-    }
-
-    if (game->scene != SCENE_TITLE) {
-    switch (game->scene) {
-        case SCENE_OPTIONS:
-            printf("\n\n          OPCIONES\n\n");
-            printf("  Configuracion en desarrollo.\n\n");
-            printf("  A / B: VOLVER AL MENU");
-            break;
-        case SCENE_CREDITS:
-            printf("\n\n           CREDITOS\n\n");
-            printf("  PAPERS PLEASE DS\n");
-            printf("  Proyecto homebrew independiente.\n");
-            printf("  Recursos originales en desarrollo.\n\n");
-            printf("  A / B: VOLVER AL MENU");
-            break;
-
-        case SCENE_NEWSPAPER:
-            printf("\n  LA GACETA DE LA FRONTERA\n");
-            printf("  23 NOVIEMBRE 1982\n\n");
-            printf("  REAPERTURA DE FRONTERA\n");
-            printf("  La frontera vuelve a abrir.\n\n");
-            printf("  A / TOQUE: IR A TRABAJAR");
-            break;
-
-        case SCENE_LOTTERY:
-            printf("\n\n       AVISO OFICIAL\n");
-            printf("       SELECCION LABORAL\n\n");
-            printf("  Has sido seleccionado para\n");
-            printf("  ocupar un puesto fronterizo.\n\n");
-            printf("       A / TOQUE: SIGUIENTE");
-            break;
-
-        case SCENE_DESK:
-            printf("CONTROL FRONTERIZO\n");
-            printf("DIA %u  PERSONA %u/%u\n",
-                   game->day, game->processedToday + 1,
-                   APPLICANTS_PER_DAY);
-            printf("------------------------------\n");
-            printf("FICHA DEL SOLICITANTE\n");
-            printf("RETRATO: %s\n", person->name);
-            printf("NOMBRE: %s\n", person->name);
-            printf("ALIAS: %s\n", person->alias);
-            printf("PAIS: %s\n", person->country);
-            printf("ID: %s\n", person->id);
-            printf("HUELLA: %s\n", person->fingerprint);
-            printf("------------------------------\n");
-            printf("EL DOCUMENTO ESTA ABAJO");
-            break;
-
-        case SCENE_RESULT:
-            printf("RESULTADO DE INSPECCION\n");
-            printf("------------------------------\n");
-            printf("TU DECISION: %s\n",
-                   game->lastDecisionApprove ? "APROBAR" : "DENEGAR");
-            if (game->lastDecisionCorrect)
-                printf("EVALUACION: CORRECTA\n");
-            else
-                printf("EVALUACION: INCORRECTA\n");
-            printf("------------------------------\n");
-            printf("SOLICITANTE: %s\n", person->name);
-            printf("DOCUMENTO: %s\n", valid ? "VIGENTE" : "VENCIDO");
-            printf("REVISA ABAJO EL MOTIVO");
-            break;
-    }
-
+        switch (game->scene) {
+            case SCENE_OPTIONS:
+                printf("\n\n          OPCIONES\n\n");
+                printf("  Configuracion en desarrollo.\n\n");
+                printf("  A / B: VOLVER AL MENU");
+                break;
+            case SCENE_CREDITS:
+                printf("\n\n           CREDITOS\n\n");
+                printf("  PAPERS PLEASE DS\n");
+                printf("  Proyecto homebrew independiente.\n");
+                printf("  Recursos originales en desarrollo.\n\n");
+                printf("  A / B: VOLVER AL MENU");
+                break;
+            case SCENE_NEWSPAPER:
+                printf("\n  LA GACETA DE LA FRONTERA\n");
+                printf("  23 NOVIEMBRE 1982\n\n");
+                printf("  REAPERTURA DE FRONTERA\n");
+                printf("  La frontera vuelve a abrir.\n\n");
+                printf("  A / TOQUE: IR A TRABAJAR");
+                break;
+            case SCENE_LOTTERY:
+                printf("\n\n       AVISO OFICIAL\n");
+                printf("       SELECCION LABORAL\n\n");
+                printf("  Has sido seleccionado para\n");
+                printf("  ocupar un puesto fronterizo.\n\n");
+                printf("       A / TOQUE: SIGUIENTE");
+                break;
+            case SCENE_DESK:
+                printf("CONTROL FRONTERIZO\n");
+                printf("DIA %u  PERSONA %u/%u\n", game->day,
+                       game->processedToday + 1, APPLICANTS_PER_DAY);
+                printf("------------------------------\n");
+                printf("FICHA DEL SOLICITANTE\n");
+                printf("RETRATO: %s\n", person->name);
+                printf("NOMBRE: %s\n", person->name);
+                printf("ALIAS: %s\n", person->alias);
+                printf("PAIS: %s\n", person->country);
+                printf("ID: %s\n", person->id);
+                printf("HUELLA: %s\n", person->fingerprint);
+                printf("------------------------------\n");
+                printf("EL DOCUMENTO ESTA ABAJO");
+                break;
+            case SCENE_RESULT:
+                printf("RESULTADO DE INSPECCION\n");
+                printf("------------------------------\n");
+                printf("TU DECISION: %s\n",
+                       game->lastDecisionApprove ? "APROBAR" : "DENEGAR");
+                printf("EVALUACION: %s\n",
+                       game->lastDecisionCorrect ? "CORRECTA" : "INCORRECTA");
+                printf("------------------------------\n");
+                printf("SOLICITANTE: %s\n", person->name);
+                printf("DOCUMENTO: %s\n", valid ? "VIGENTE" : "VENCIDO");
+                printf("REVISA ABAJO EL MOTIVO");
+                break;
+            default:
+                break;
+        }
     }
 
     consoleSelect(&bottomConsole);
     consoleClear();
-
     switch (game->scene) {
         case SCENE_TITLE:
             printf("\n\n   PUESTO FRONTERIZO\n   A: ACEPTAR");
@@ -339,19 +328,16 @@ void engineRender(const Game *game) {
             printf("   para Nintendo DS / DSi.\n\n");
             printf("   B: REGRESAR");
             break;
-
         case SCENE_NEWSPAPER:
             printf("\n\n      RESUMEN DEL DIA\n");
             printf("      La frontera vuelve a abrir.\n\n");
             printf("      A / TOQUE: CONTINUAR");
             break;
-
         case SCENE_LOTTERY:
             printf("\n\n      NOTIFICACION\n");
             printf("      Tu nuevo empleo te espera.\n\n");
             printf("      A / TOQUE: SIGUIENTE");
             break;
-
         case SCENE_DESK:
             printf("DOCUMENTO DE VIAJE\n");
             printf("------------------------------\n");
@@ -363,14 +349,11 @@ void engineRender(const Game *game) {
             printf("FECHA ACTUAL: 1982.11.23\n");
             printf("------------------------------\n");
             printf("ESTADO: %s\n", valid ? "VIGENTE" : "VENCIDO");
-            printf("\nA: APROBAR\n");
-            printf("B: DENEGAR\n");
-            printf("\nHECHOS: %u/%u\n",
-                   game->processedToday, APPLICANTS_PER_DAY);
+            printf("\nA: APROBAR\nB: DENEGAR\n");
+            printf("\nHECHOS: %u/%u\n", game->processedToday, APPLICANTS_PER_DAY);
             printf("Aprobados: %u\n", game->approved);
             printf("Denegados: %u", game->denied);
             break;
-
         case SCENE_RESULT:
             printf("EXPLICACION DE LA DECISION\n");
             printf("------------------------------\n");
@@ -378,14 +361,14 @@ void engineRender(const Game *game) {
             printf("VENCE: %s\n", person->expiry);
             if (valid) {
                 printf("El documento NO ha vencido.\n");
-                printf("La respuesta correcta era:\n");
-                printf("A: APROBAR");
+                printf("La respuesta correcta era:\nA: APROBAR");
             } else {
                 printf("El documento ya estaba vencido.\n");
-                printf("La respuesta correcta era:\n");
-                printf("B: DENEGAR");
+                printf("La respuesta correcta era:\nB: DENEGAR");
             }
             printf("\n\nA / B: SIGUIENTE");
+            break;
+        default:
             break;
     }
 }
