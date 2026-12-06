@@ -11,7 +11,7 @@ static u16 *titlePixels = NULL;
 
 static void pixel(int x, int y, u16 color) {
     if (titlePixels && x >= 0 && x < 256 && y >= 0 && y < 192)
-        titlePixels[y * 256 + x] = color;
+        titlePixels[y * 256 + x] = color | BIT(15);
 }
 static void rect(int x, int y, int w, int h, u16 color) {
     int xx, yy;
