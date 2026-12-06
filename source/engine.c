@@ -40,6 +40,7 @@ void engineInit(Game *game) {
     game->denied = 0;
     game->applicantIndex = 0;
     game->processedToday = 0;
+    game->menuSelection = 0;
     game->running = true;
     game->lastDecisionCorrect = false;
     game->lastDecisionApprove = false;
@@ -82,8 +83,23 @@ void engineUpdate(Game *game, const Input *input) {
     tapped = (input->down & KEY_TOUCH) != 0;
 
     if (game->scene == SCENE_TITLE) {
-        if ((input->down & (KEY_A | KEY_START)) || tapped)
-            game->scene = SCENE_NEWSPAPER;
+        if (input->down & KEY_UP)
+            game->menuSelection = (game->menuSelection + 3) % 4;
+        if (input->down & KEY_DOWN)
+            game->menuSelection = (game->menuSelection + 1) % 4;
+        if ((input->down & (KEY_A | KEY_START)) || tapped) {
+            switch (game->menuSelection) {
+                case 0: game->scene = SCENE_NEWSPAPER; break;
+                case 1: game->scene = SCENE_DESK; break;
+                case 2: game->scene = SCENE_OPTIONS; break;
+                case 3: game->scene = SCENE_CREDITS; break;
+            }
+        }
+        return;
+    }
+    if (game->scene == SCENE_OPTIONS || game->scene == SCENE_CREDITS) {
+        if ((input->down & (KEY_B | KEY_START | KEY_A)) || tapped)
+            game->scene = SCENE_TITLE;
         return;
     }
 
@@ -133,11 +149,26 @@ void engineRender(const Game *game) {
 
     switch (game->scene) {
         case SCENE_TITLE:
-            printf("\n\n       PAPERS, PLEASE\n");
-            printf("       PUESTO FRONTERIZO\n\n");
-            printf("       HISTORIA\n");
-            printf("       ETERNO (PROX.)\n\n");
-            printf("       A / START: COMENZAR");
+            printf("\n\n       PAPERS, PLEASE DS\n");
+            printf("      LA FRONTERA TE ESPERA\n\n");
+            printf("%s NUEVA PARTIDA\n", game->menuSelection == 0 ? ">" : " ");
+            printf("%s CONTINUAR\n", game->menuSelection == 1 ? ">" : " ");
+            printf("%s OPCIONES\n", game->menuSelection == 2 ? ">" : " ");
+            printf("%s CREDITOS\n\n", game->menuSelection == 3 ? ">" : " ");
+            printf("   ARRIBA/ABAJO: ELEGIR\n");
+            printf("      A: CONFIRMAR");
+            break;
+        case SCENE_OPTIONS:
+            printf("\n\n          OPCIONES\n\n");
+            printf("  Configuracion en desarrollo.\n\n");
+            printf("  A / B: VOLVER AL MENU");
+            break;
+        case SCENE_CREDITS:
+            printf("\n\n           CREDITOS\n\n");
+            printf("  PAPERS PLEASE DS\n");
+            printf("  Proyecto homebrew independiente.\n");
+            printf("  Recursos originales en desarrollo.\n\n");
+            printf("  A / B: VOLVER AL MENU");
             break;
 
         case SCENE_NEWSPAPER:
@@ -194,9 +225,23 @@ void engineRender(const Game *game) {
 
     switch (game->scene) {
         case SCENE_TITLE:
-            printf("\n\n      PAPERS PLEASE DS\n");
-            printf("      PROTOTIPO DE INTERFAZ\n\n");
-            printf("      A / START / TOQUE: COMENZAR");
+            printf("\n\n     PUESTO FRONTERIZO\n");
+            printf("   --------------------------\n\n");
+            printf("   Selecciona una opcion\n");
+            printf("   con ARRIBA y ABAJO.\n\n");
+            printf("   A: ACEPTAR");
+            break;
+        case SCENE_OPTIONS:
+            printf("\n\n       CONFIGURACION\n\n");
+            printf("   Sonido: PROXIMAMENTE\n");
+            printf("   Idioma: ESPANOL\n\n");
+            printf("   B: REGRESAR");
+            break;
+        case SCENE_CREDITS:
+            printf("\n\n         CREDITOS\n\n");
+            printf("   Juego original independiente\n");
+            printf("   para Nintendo DS / DSi.\n\n");
+            printf("   B: REGRESAR");
             break;
 
         case SCENE_NEWSPAPER:
