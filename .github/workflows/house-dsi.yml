@@ -1,0 +1,31 @@
+name: Build HOUSE DSi
+
+on:
+  push:
+    branches: [main, house-dsi]
+    paths:
+      - 'HOUSE-DSi/**'
+      - '.github/workflows/house-dsi.yml'
+  pull_request:
+    branches: [main, house-dsi]
+    paths:
+      - 'HOUSE-DSi/**'
+      - '.github/workflows/house-dsi.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm:20241104
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Compile HOUSE DSi
+        working-directory: HOUSE-DSi
+        run: make -j2
+      - name: Upload Nintendo DS ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: HOUSE-DSi
+          path: HOUSE-DSi/HOUSE-DSi.nds
+          if-no-files-found: error
