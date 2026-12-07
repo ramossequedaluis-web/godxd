@@ -74,8 +74,8 @@ typedef struct {
 } Game;
 
 extern Game g_game;
-extern PrintConsole g_bottom_console;
 extern u16 *g_top_pixels;
+extern u16 *g_bottom_pixels;
 
 void Game_Init(void);
 void Game_Update(void);
