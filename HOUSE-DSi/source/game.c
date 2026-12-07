@@ -60,63 +60,78 @@ static void draw_picture(void) {
 }
 
 static void draw_living_room(void) {
-    const u16 wall=COL(5,4,9), panel=COL(8,5,8), wood=COL(8,4,5);
+    const u16 wall=COL(7,5,8), floor=COL(9,6,7), dark=COL(2,2,4);
     rect(0,0,W,H,wall);
-    // Papel tapiz con pequeños motivos, no ruido aleatorio.
-    for(int y=9;y<150;y+=18) for(int x=8+(y/18%2)*9;x<256;x+=36) {
-        px(x,y,COL(8,5,10)); px(x+1,y+1,COL(8,5,10));
-        px(x-1,y+1,COL(8,5,10)); px(x+1,y-1,COL(8,5,10));
+    // Vista oblicua desde arriba: pared posterior y dos laterales.
+    rect(0,0,256,57,COL(5,3,7));
+    for(int x=5;x<256;x+=24) { vline(x,5,48,COL(8,5,9)); px(x+5,12,COL(10,6,9)); }
+    rect(0,54,256,7,COL(14,8,8));
+    // Suelo en perspectiva diagonal con juntas alternadas.
+    rect(0,61,256,131,floor);
+    for(int y=65;y<192;y+=18) {
+        hline(0,y,256,COL(5,3,5));
+        int offset=((y/18)&1)?-16:0;
+        for(int x=offset;x<256;x+=32) vline(x,y,18,COL(6,3,5));
     }
-    draw_window(); draw_picture();
-    rect(0,116,256,42,panel);
-    hline(0,116,256,COL(13,7,7)); hline(0,120,256,COL(3,2,4));
-    for(int x=8;x<256;x+=32) {
-        vline(x,124,30,COL(4,2,4)); vline(x+2,124,30,COL(10,6,8));
-    }
-    // Zócalo y suelo de madera con juntas.
-    rect(0,FLOOR_Y,256,34,COL(4,2,4));
-    rect(0,FLOOR_Y+2,256,30,COL(9,5,6));
-    for(int y=164;y<192;y+=8) {
-        hline(0,y,256,COL(4,2,4));
-        for(int x=(y%16?12:42);x<256;x+=64) vline(x,y,8,COL(5,2,4));
-    }
-    // Aparador con cajones y tiradores.
-    rect(174,119,67,39,COL(2,1,3)); rect(170,115,72,7,COL(13,7,6));
-    rect(176,123,29,31,COL(9,4,5)); rect(208,123,30,31,COL(9,4,5));
-    hline(178,125,25,COL(14,8,7)); hline(210,125,26,COL(14,8,7));
-    rect(188,136,4,2,COL(14,10,7)); rect(220,136,4,2,COL(14,10,7));
-    // Lámpara cálida.
-    rect(197,89,3,26,COL(2,1,3)); rect(190,79,17,10,COL(14,10,6));
-    rect(193,75,11,5,COL(12,7,4)); px(188,89,COL(8,5,4)); px(209,89,COL(8,5,4));
-    // Puerta oscura a la derecha.
-    rect(244,87,12,71,COL(1,1,3)); rect(246,91,10,67,COL(7,3,4));
-    rect(249,95,7,61,COL(3,2,4)); px(250,128,COL(14,10,6));
+    // Ventana sobre la pared del fondo.
+    rect(22,13,59,39,dark); rect(26,16,51,32,COL(4,7,13));
+    rect(49,16,3,32,COL(8,5,7)); hline(26,31,51,COL(8,5,7));
+    px(63,22,COL(15,14,11)); px(35,40,COL(14,13,11));
+    // Retrato en la pared.
+    rect(112,11,39,35,dark); rect(116,15,31,27,COL(11,7,6));
+    rect(121,20,9,11,COL(12,9,8)); rect(134,19,9,12,COL(12,9,8));
+    rect(119,31,14,8,COL(4,3,5)); rect(132,31,14,8,COL(4,3,5));
+    // Sofá visto desde arriba, con respaldo y cojines.
+    rect(16,76,83,39,dark); rect(20,70,75,13,COL(13,8,9));
+    rect(22,84,71,27,COL(11,6,8)); vline(57,85,25,COL(5,3,6));
+    rect(25,89,28,17,COL(14,8,9)); rect(62,89,27,17,COL(14,8,9));
+    // Mesa baja y alfombra.
+    rect(102,80,89,66,COL(6,3,6));
+    rect(110,87,73,52,COL(12,7,8));
+    rect(119,96,55,34,COL(7,4,7));
+    rect(126,101,41,24,COL(10,6,8));
+    // Aparador en la pared derecha.
+    rect(207,66,35,89,dark); rect(202,70,39,80,COL(10,5,7));
+    hline(207,94,31,COL(15,9,8)); hline(207,122,31,COL(15,9,8));
+    rect(218,81,4,3,COL(14,10,7)); rect(218,109,4,3,COL(14,10,7));
+    // Lámpara y puerta.
+    rect(174,75,17,17,COL(14,10,6)); rect(179,80,7,7,COL(8,5,4));
+    rect(0,147,15,45,COL(3,2,4)); rect(0,151,11,37,COL(8,4,6));
+    rect(2,166,4,3,COL(14,10,6));
 }
 
 static void draw_kitchen(void) {
-    const u16 wall=COL(6,5,8), tile=COL(10,8,10);
-    rect(0,0,W,H,wall);
-    for(int y=15;y<150;y+=24) for(int x=0;x<256;x+=32) {
-        hline(x,y,31,COL(8,6,9)); vline(x,y,23,COL(8,6,9));
-        px(x+4,y+4,COL(7,5,8));
+    const u16 dark=COL(2,2,4);
+    rect(0,0,W,H,COL(6,5,8));
+    rect(0,0,256,57,COL(5,4,7));
+    for(int x=0;x<256;x+=32) { vline(x,4,49,COL(9,6,9)); hline(x,4,32,COL(8,5,8)); }
+    rect(0,54,256,7,COL(14,9,9));
+    rect(0,61,256,131,COL(10,8,9));
+    for(int y=65;y<192;y+=18) {
+        hline(0,y,256,COL(5,4,6));
+        int off=((y/18)&1)?-16:0;
+        for(int x=off;x<256;x+=32)vline(x,y,18,COL(6,4,6));
     }
-    // Encimera y armarios.
-    rect(0,108,256,12,COL(13,11,10)); hline(0,108,256,COL(4,3,5));
-    rect(0,120,256,38,COL(7,5,7));
-    for(int x=8;x<256;x+=54) {
-        rect(x,124,48,30,COL(11,7,8)); rect(x+3,127,42,24,COL(6,4,7));
-        rect(x+22,136,4,3,COL(14,10,7));
+    // Encimera y fregadero, vistos desde arriba.
+    rect(13,68,69,35,dark); rect(17,72,61,27,COL(13,11,10));
+    rect(27,76,37,18,COL(5,7,9)); rect(39,79,13,12,COL(11,12,12));
+    // Estufa.
+    rect(96,67,52,43,dark); rect(101,72,42,33,COL(12,10,10));
+    for(int yy=0;yy<2;yy++)for(int xx=0;xx<2;xx++){
+        rect(107+xx*19,77+yy*14,11,8,COL(3,3,5));
+        rect(110+xx*19,79+yy*14,5,4,COL(9,8,8));
     }
-    // Fregadero.
-    rect(28,91,59,16,COL(2,2,4)); rect(32,93,51,10,COL(12,12,12));
-    rect(39,96,36,5,COL(5,7,9)); rect(55,84,4,9,COL(13,13,13));
-    // Refrigerador.
-    rect(191,37,49,121,COL(2,2,4)); rect(195,40,42,115,COL(13,13,13));
-    rect(198,44,36,53,COL(8,8,10)); rect(198,100,36,51,COL(8,8,10));
-    vline(230,48,39,COL(3,3,5)); vline(230,106,39,COL(3,3,5));
-    // Suelo.
-    rect(0,FLOOR_Y,256,34,COL(5,3,5));
-    for(int y=164;y<192;y+=8){hline(0,y,256,COL(11,7,8));for(int x=(y%16?0:16);x<256;x+=32)vline(x,y,8,COL(11,7,8));}
+    // Refrigerador en la esquina superior derecha.
+    rect(185,63,55,65,dark); rect(190,68,45,55,COL(13,13,13));
+    hline(190,96,45,COL(4,4,6)); vline(228,74,17,COL(4,4,6));
+    // Mesa central y sillas.
+    rect(82,120,93,55,dark); rect(88,126,81,43,COL(11,7,7));
+    rect(98,135,61,25,COL(14,9,8));
+    rect(66,130,12,28,COL(7,4,6)); rect(179,130,12,28,COL(7,4,6));
+    rect(111,111,34,8,COL(8,5,7)); rect(111,176,34,8,COL(8,5,7));
+    // Armarios inferiores.
+    rect(0,108,49,51,dark); rect(4,112,41,43,COL(9,5,7));
+    for(int y=118;y<153;y+=17)hline(5,y,39,COL(14,8,7));
 }
 
 static const char *tabby_pixels[28] = {
@@ -197,11 +212,12 @@ static void build_room(void) {
     room_ready=true;
 }
 
-static void restore_player(int x) {
+static void restore_player(int x, int y) {
     int left=x-2, right=x+24;
     if(left<0)left=0; if(right>W)right=W;
-    for(int y=128;y<160;y++) {
-        memcpy(&g_top_pixels[y*W+left],&room_cache[y*W+left],
+    int top=y-2, bottom=y+31; if(top<0)top=0; if(bottom>H)bottom=H;
+    for(int yy=top;yy<bottom;yy++) {
+        memcpy(&g_top_pixels[yy*W+left],&room_cache[yy*W+left],
                (size_t)(right-left)*sizeof(u16));
     }
 }
@@ -219,7 +235,7 @@ void Game_Init(void) {
 void Game_StartNewRun(void) {
     g_game.state=STATE_GAMEPLAY; g_game.clock.hour=20; g_game.clock.minute=0;
     g_game.clock.frame_counter=0; g_game.clock.frozen=false; g_game.current_room=0;
-    g_game.player_x=48; g_game.walk_frame=0; g_game.diary_open=false;
+    g_game.player_x=112; g_game.player_y=143; g_game.walk_frame=0; g_game.diary_open=false;
     g_game.inventory.count=0; g_game.inventory.selected=-1;
     memset(&g_game.endings,0,sizeof(g_game.endings));
     g_game.family.lisa.alive=true; g_game.family.melody.alive=true;
@@ -268,22 +284,26 @@ void Game_Update(void) {
     if(g_game.state!=STATE_GAMEPLAY)return;
     if(down&KEY_SELECT){g_game.diary_open=!g_game.diary_open;ui_dirty=true;}
     if(down&KEY_B){if(g_game.diary_open)ui_dirty=true;g_game.diary_open=false;}
-    int old_x=g_game.player_x, moved=0;
+    int old_x=g_game.player_x, old_y=g_game.player_y, moved=0;
     if(held&KEY_LEFT){g_game.player_x-=1;moved=1;}
     if(held&KEY_RIGHT){g_game.player_x+=1;moved=1;}
+    if(held&KEY_UP){g_game.player_y-=1;moved=1;}
+    if(held&KEY_DOWN){g_game.player_y+=1;moved=1;}
     if(g_game.player_x<3)g_game.player_x=3;
     if(g_game.player_x>231)g_game.player_x=231;
+    if(g_game.player_y<65)g_game.player_y=65;
+    if(g_game.player_y>160)g_game.player_y=160;
     if(moved)g_game.walk_frame++;
-    if(g_game.player_x>=228&&(down&KEY_A)) {
-        g_game.current_room=(g_game.current_room+1)%2; g_game.player_x=12;
+    if(g_game.player_x>=228 && g_game.player_y<100 && (down&KEY_A)) {
+        g_game.current_room=(g_game.current_room+1)%2; g_game.player_x=18; g_game.player_y=145;
         room_ready=false; ui_dirty=true;
-    } else if(g_game.player_x<=5&&(down&KEY_A)) {
-        g_game.current_room=(g_game.current_room+1)%2; g_game.player_x=228;
+    } else if(g_game.player_x<=5 && g_game.player_y<100 && (down&KEY_A)) {
+        g_game.current_room=(g_game.current_room+1)%2; g_game.player_x=225; g_game.player_y=145;
         room_ready=false; ui_dirty=true;
     }
-    if(old_x!=g_game.player_x && room_ready) {
-        restore_player(old_x);
-        draw_tabby(g_game.player_x,130,(g_game.walk_frame/6)&1);
+    if((old_x!=g_game.player_x || old_y!=g_game.player_y) && room_ready) {
+        restore_player(old_x,old_y);
+        draw_tabby(g_game.player_x,g_game.player_y,(g_game.walk_frame/6)&1);
     }
     Game_HandleTouch();
     uint8_t old_minute=g_game.clock.minute, old_hour=g_game.clock.hour;
@@ -306,7 +326,7 @@ void Game_Draw(void) {
     } else {
         if(!room_ready||shown_state!=STATE_GAMEPLAY||shown_room!=g_game.current_room) {
             build_room();
-            draw_tabby(g_game.player_x,130,0);
+            draw_tabby(g_game.player_x,g_game.player_y,0);
             shown_state=STATE_GAMEPLAY; shown_room=g_game.current_room;
             ui_dirty=true;
         }
