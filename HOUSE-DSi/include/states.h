@@ -3,6 +3,8 @@
 
 typedef enum {
     STATE_TITLE = 0,
+    STATE_LOADING,
+    STATE_INTRO,
     STATE_GAMEPLAY,
     STATE_INVENTORY,
     STATE_TIME_RESET,
