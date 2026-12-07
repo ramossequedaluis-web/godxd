@@ -2,12 +2,12 @@ name: Build HOUSE DSi
 
 on:
   push:
-    branches: [house-dsi]
+    branches: [main, house-dsi]
     paths:
       - 'HOUSE-DSi/**'
       - '.github/workflows/house-dsi.yml'
   pull_request:
-    branches: [house-dsi]
+    branches: [main, house-dsi]
     paths:
       - 'HOUSE-DSi/**'
       - '.github/workflows/house-dsi.yml'
