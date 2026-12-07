@@ -66,6 +66,7 @@ typedef struct {
     uint16_t current_room;
     bool diary_open;
     int16_t player_x;
+    int16_t player_y;
     uint8_t walk_frame;
 } Game;
 
