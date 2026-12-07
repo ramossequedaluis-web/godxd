@@ -68,6 +68,9 @@ typedef struct {
     int16_t player_x;
     int16_t player_y;
     uint8_t walk_frame;
+    uint16_t scene_timer;
+    uint16_t loading_target_room;
+    bool loading_to_intro;
 } Game;
 
 extern Game g_game;
