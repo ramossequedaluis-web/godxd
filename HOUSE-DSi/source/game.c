@@ -154,7 +154,7 @@ static void draw_tabby(int x, int y, int frame) {
     const u16 outline=COL(2,2,4), skin=COL(14,10,9), dress=COL(5,5,9);
     const u16 red=COL(13,2,3), white=COL(14,13,12), black=COL(1,1,2);
     for(int py=0;py<28;py++) {
-        for(int pxl=0;pxl<22;pxl++) {
+        for(int pxl=0;pxl<22 && tabby_pixels[py][pxl] != '\0';pxl++) {
             char c=tabby_pixels[py][pxl];
             u16 color=0;
             switch(c) {
