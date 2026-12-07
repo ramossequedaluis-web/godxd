@@ -205,6 +205,86 @@ static void draw_title_scene(void) {
     draw_tabby(117,123,0);
 }
 
+
+static void draw_bedroom_scene(void) {
+    rect(0,0,W,H,COL(4,3,7));
+    rect(0,0,W,56,COL(6,4,9));
+    for(int x=0;x<256;x+=32) vline(x,4,48,COL(8,5,10));
+    rect(0,53,256,7,COL(13,8,9));
+    rect(0,60,256,132,COL(9,6,9));
+    for(int y=64;y<192;y+=20) hline(0,y,256,COL(5,3,6));
+    // Cama, cabecera y colcha.
+    rect(63,68,132,105,COL(2,2,4));
+    rect(69,72,120,96,COL(12,8,10));
+    rect(75,78,108,87,COL(6,5,10));
+    rect(80,82,98,25,COL(14,12,12));
+    rect(80,111,98,48,COL(8,5,10));
+    rect(80,111,98,3,COL(15,10,12));
+    // Mesita y lámpara.
+    rect(19,89,36,48,COL(3,2,4)); rect(23,93,28,39,COL(11,6,7));
+    rect(31,81,13,10,COL(14,10,7)); rect(35,84,5,5,COL(8,5,5));
+    // Ventana nocturna.
+    rect(193,12,47,43,COL(2,2,4)); rect(197,16,39,35,COL(3,6,12));
+    rect(215,16,2,35,COL(9,6,9)); hline(197,32,39,COL(9,6,9));
+    px(226,23,COL(15,14,12)); px(204,42,COL(13,13,12));
+}
+static void draw_sleeping_tabby(int phase) {
+    // Pose acostada; luego se incorpora y finalmente se pone de pie.
+    if(phase<80) {
+        rect(105,91,49,21,COL(2,2,4));
+        rect(110,87,34,18,COL(5,5,9));
+        rect(108,84,22,17,COL(13,9,8));
+        rect(105,83,7,8,COL(2,2,4)); rect(126,83,7,8,COL(2,2,4));
+        rect(113,90,3,2,COL(1,1,2));
+        rect(136,91,17,15,COL(5,5,9));
+    } else if(phase<155) {
+        draw_tabby(116,83,0);
+        rect(109,105,39,12,COL(8,5,10));
+    } else {
+        draw_tabby(116,phase<205?79:72,(phase/8)&1);
+        if(phase>=205) {
+            rect(106,151,44,4,COL(3,2,4));
+        }
+    }
+}
+static void draw_loading_snail(void) {
+    rect(0,0,W,H,COL(1,1,3));
+    // Caracol pixel art original para las transiciones de HOUSE DSi.
+    rect(69,126,119,3,COL(5,4,7));
+    rect(90,94,59,34,COL(11,7,9));
+    rect(98,87,43,40,COL(13,9,10));
+    rect(108,96,22,22,COL(6,4,8));
+    rect(112,100,14,14,COL(14,10,11));
+    rect(117,104,4,4,COL(6,4,8));
+    rect(143,112,29,15,COL(12,9,10));
+    rect(160,105,8,12,COL(12,9,10));
+    px(165,108,COL(1,1,2)); px(170,114,COL(1,1,2));
+    rect(148,126,5,8,COL(7,5,7)); rect(165,126,5,8,COL(7,5,7));
+    // Antenas.
+    vline(158,96,12,COL(12,9,10)); vline(169,98,10,COL(12,9,10));
+    px(157,94,COL(14,12,11)); px(169,96,COL(14,12,11));
+    // Pequeños pasos del caracol.
+    if((g_game.scene_timer/7)&1) px(77,123,COL(8,6,9));
+    else px(82,123,COL(8,6,9));
+    consoleSelect(&g_bottom_console); consoleClear();
+    iprintf("             HOUSE\n\n");
+    iprintf("       CARGANDO...\n\n");
+    iprintf("   . . .  ");
+    iprintf("%s",((g_game.scene_timer/8)&1)?"   ":"...");
+}
+static void draw_intro_scene(void) {
+    draw_bedroom_scene();
+    draw_sleeping_tabby(g_game.scene_timer);
+    consoleSelect(&g_bottom_console); consoleClear();
+    iprintf("HOUSE                         20:00\n");
+    iprintf("--------------------------------\n");
+    if(g_game.scene_timer<80) iprintf("Tabby esta dormida...\n");
+    else if(g_game.scene_timer<155) iprintf("Tabby comienza a despertar.\n");
+    else if(g_game.scene_timer<205) iprintf("Se levanta de la cama...\n");
+    else iprintf("La noche acaba de comenzar.\n");
+    iprintf("\nA: CONTINUAR");
+}
+
 static void build_room(void) {
     if(g_game.current_room==0) draw_living_room();
     else draw_kitchen();
@@ -233,9 +313,10 @@ void Game_Init(void) {
 }
 
 void Game_StartNewRun(void) {
-    g_game.state=STATE_GAMEPLAY; g_game.clock.hour=20; g_game.clock.minute=0;
+    g_game.state=STATE_LOADING; g_game.clock.hour=20; g_game.clock.minute=0;
     g_game.clock.frame_counter=0; g_game.clock.frozen=false; g_game.current_room=0;
     g_game.player_x=112; g_game.player_y=143; g_game.walk_frame=0; g_game.diary_open=false;
+    g_game.scene_timer=0; g_game.loading_target_room=0; g_game.loading_to_intro=true;
     g_game.inventory.count=0; g_game.inventory.selected=-1;
     memset(&g_game.endings,0,sizeof(g_game.endings));
     g_game.family.lisa.alive=true; g_game.family.melody.alive=true;
@@ -273,8 +354,29 @@ void Game_HandleTouch(void) {
 
 void Game_Update(void) {
     int down=keysDown(), held=keysHeld();
-    if(g_game.state==STATE_TITLE) {
+    if(g_game.state==STATE_LOADING) {
+        if(shown_state!=STATE_LOADING || ui_dirty) { draw_loading_snail(); shown_state=STATE_LOADING; ui_dirty=false; }
+        return;
+    } else if(g_game.state==STATE_INTRO) {
+        if(shown_state!=STATE_INTRO || ui_dirty || (g_game.scene_timer%4)==0) { draw_intro_scene(); shown_state=STATE_INTRO; ui_dirty=false; }
+        return;
+    } else if(g_game.state==STATE_TITLE) {
         if(down&(KEY_START|KEY_A))Game_StartNewRun();
+        return;
+    }
+    if(g_game.state==STATE_LOADING) {
+        if(++g_game.scene_timer>=42) {
+            g_game.scene_timer=0;
+            if(g_game.loading_to_intro) g_game.state=STATE_INTRO;
+            else { g_game.current_room=g_game.loading_target_room; g_game.state=STATE_GAMEPLAY; room_ready=false; }
+            ui_dirty=true;
+        }
+        return;
+    }
+    if(g_game.state==STATE_INTRO) {
+        if((down&KEY_A) || ++g_game.scene_timer>=240) {
+            g_game.scene_timer=0; g_game.state=STATE_GAMEPLAY; room_ready=false; ui_dirty=true;
+        }
         return;
     }
     if(g_game.state==STATE_TIME_RESET) {
@@ -295,10 +397,12 @@ void Game_Update(void) {
     if(g_game.player_y>160)g_game.player_y=160;
     if(moved)g_game.walk_frame++;
     if(g_game.player_x>=228 && g_game.player_y<100 && (down&KEY_A)) {
-        g_game.current_room=(g_game.current_room+1)%2; g_game.player_x=18; g_game.player_y=145;
+        g_game.loading_target_room=(g_game.current_room+1)%2; g_game.loading_to_intro=false;
+        g_game.scene_timer=0; g_game.state=STATE_LOADING; g_game.player_x=18; g_game.player_y=145;
         room_ready=false; ui_dirty=true;
     } else if(g_game.player_x<=5 && g_game.player_y<100 && (down&KEY_A)) {
-        g_game.current_room=(g_game.current_room+1)%2; g_game.player_x=225; g_game.player_y=145;
+        g_game.loading_target_room=(g_game.current_room+1)%2; g_game.loading_to_intro=false;
+        g_game.scene_timer=0; g_game.state=STATE_LOADING; g_game.player_x=225; g_game.player_y=145;
         room_ready=false; ui_dirty=true;
     }
     if((old_x!=g_game.player_x || old_y!=g_game.player_y) && room_ready) {
