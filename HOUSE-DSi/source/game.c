@@ -212,78 +212,72 @@ static void draw_picture(void) {
 }
 
 static void draw_living_room(void) {
-    const u16 wall=COL(7,5,8), floor=COL(9,6,7), dark=COL(2,2,4);
+    const u16 wall=COL(7,5,8), floor=COL(5,4,6), dark=COL(2,2,4);
     rect(0,0,W,H,wall);
-    // Vista oblicua desde arriba: pared posterior y dos laterales.
-    rect(0,0,256,57,COL(5,3,7));
-    for(int x=5;x<256;x+=24) { vline(x,5,48,COL(8,5,9)); px(x+5,12,COL(10,6,9)); }
-    rect(0,54,256,7,COL(14,8,8));
-    // Suelo en perspectiva diagonal con juntas alternadas.
-    rect(0,61,256,131,floor);
-    for(int y=65;y<192;y+=18) {
-        hline(0,y,256,COL(5,3,5));
-        int offset=((y/18)&1)?-16:0;
-        for(int x=offset;x<256;x+=32) vline(x,y,18,COL(6,3,5));
-    }
-    // Ventana sobre la pared del fondo.
-    rect(22,13,59,39,dark); rect(26,16,51,32,COL(4,7,13));
-    rect(49,16,3,32,COL(8,5,7)); hline(26,31,51,COL(8,5,7));
-    px(63,22,COL(15,14,11)); px(35,40,COL(14,13,11));
-    // Retrato en la pared.
-    rect(112,11,39,35,dark); rect(116,15,31,27,COL(11,7,6));
-    rect(121,20,9,11,COL(12,9,8)); rect(134,19,9,12,COL(12,9,8));
-    rect(119,31,14,8,COL(4,3,5)); rect(132,31,14,8,COL(4,3,5));
-    // Sofá visto desde arriba, con respaldo y cojines.
-    rect(16,76,83,39,dark); rect(20,70,75,13,COL(13,8,9));
-    rect(22,84,71,27,COL(11,6,8)); vline(57,85,25,COL(5,3,6));
-    rect(25,89,28,17,COL(14,8,9)); rect(62,89,27,17,COL(14,8,9));
+    // Escenario lateral: pared continua, zoclo y suelo horizontal.
+    rect(0,0,256,132,COL(8,5,9));
+    for(int y=8;y<126;y+=24) hline(0,y,256,COL(9,6,10));
+    rect(0,128,256,8,COL(13,8,9));
+    rect(0,136,256,56,floor);
+    for(int x=0;x<256;x+=32) vline(x,137,55,COL(7,5,7));
+    hline(0,165,256,COL(3,2,4));
+    // Ventana al fondo, vista frontal.
+    rect(20,25,62,69,dark); rect(24,29,54,61,COL(3,6,12));
+    rect(49,29,4,61,COL(8,5,8)); hline(24,58,54,COL(8,5,8));
+    px(64,40,COL(15,14,11)); px(35,73,COL(13,13,12));
+    // Retrato colgado.
+    rect(111,19,43,48,dark); rect(115,23,35,40,COL(12,8,7));
+    rect(119,27,27,31,COL(3,2,5));
+    rect(124,31,7,10,COL(13,9,8)); rect(136,30,7,11,COL(12,8,8));
+    rect(122,43,12,11,COL(5,3,5)); rect(135,42,12,12,COL(4,3,5));
+    hline(115,23,35,COL(14,10,7));
+    // Sofá de frente, con respaldo, brazos y cojines.
+    rect(19,91,91,43,dark); rect(24,82,81,31,COL(12,7,9));
+    rect(29,88,71,38,COL(10,6,8));
+    rect(33,92,29,26,COL(14,9,10)); rect(66,92,29,26,COL(13,8,9));
+    rect(15,104,12,29,COL(7,4,6)); rect(102,104,12,29,COL(7,4,6));
     // Mesa baja y alfombra.
-    rect(102,80,89,66,COL(6,3,6));
-    rect(110,87,73,52,COL(12,7,8));
-    rect(119,96,55,34,COL(7,4,7));
-    rect(126,101,41,24,COL(10,6,8));
-    // Aparador en la pared derecha.
-    rect(207,66,35,89,dark); rect(202,70,39,80,COL(10,5,7));
-    hline(207,94,31,COL(15,9,8)); hline(207,122,31,COL(15,9,8));
-    rect(218,81,4,3,COL(14,10,7)); rect(218,109,4,3,COL(14,10,7));
-    // Lámpara y puerta.
-    rect(174,75,17,17,COL(14,10,6)); rect(179,80,7,7,COL(8,5,4));
-    rect(0,147,15,45,COL(3,2,4)); rect(0,151,11,37,COL(8,4,6));
-    rect(2,166,4,3,COL(14,10,6));
+    rect(119,120,88,8,COL(3,2,4)); rect(126,106,74,18,COL(11,7,8));
+    rect(132,110,62,10,COL(14,9,8));
+    // Aparador y lámpara.
+    rect(210,79,33,57,dark); rect(214,84,25,48,COL(10,5,7));
+    hline(214,106,25,COL(15,9,8)); rect(222,92,5,4,COL(14,10,7));
+    rect(177,75,17,8,COL(14,10,6)); rect(182,83,7,16,COL(8,5,4));
+    // Puerta de salida al extremo derecho.
+    rect(235,61,21,75,dark); rect(239,65,15,71,COL(8,4,7));
+    rect(249,99,3,3,COL(14,10,6));
 }
 
 static void draw_kitchen(void) {
     const u16 dark=COL(2,2,4);
-    rect(0,0,W,H,COL(6,5,8));
-    rect(0,0,256,57,COL(5,4,7));
-    for(int x=0;x<256;x+=32) { vline(x,4,49,COL(9,6,9)); hline(x,4,32,COL(8,5,8)); }
-    rect(0,54,256,7,COL(14,9,9));
-    rect(0,61,256,131,COL(10,8,9));
-    for(int y=65;y<192;y+=18) {
-        hline(0,y,256,COL(5,4,6));
-        int off=((y/18)&1)?-16:0;
-        for(int x=off;x<256;x+=32)vline(x,y,18,COL(6,4,6));
-    }
-    // Encimera y fregadero, vistos desde arriba.
-    rect(13,68,69,35,dark); rect(17,72,61,27,COL(13,11,10));
-    rect(27,76,37,18,COL(5,7,9)); rect(39,79,13,12,COL(11,12,12));
-    // Estufa.
-    rect(96,67,52,43,dark); rect(101,72,42,33,COL(12,10,10));
+    rect(0,0,W,H,COL(8,6,8));
+    // Cocina lateral con pared y suelo en un único plano horizontal.
+    rect(0,0,256,130,COL(7,5,8));
+    for(int y=12;y<126;y+=24) hline(0,y,256,COL(9,6,9));
+    rect(0,128,256,8,COL(14,9,9)); rect(0,136,256,56,COL(8,6,7));
+    for(int x=0;x<256;x+=32) vline(x,137,55,COL(5,4,6));
+    // Gabinetes altos y campana.
+    rect(17,24,61,52,dark); rect(21,28,53,44,COL(12,9,9));
+    vline(47,29,42,COL(5,4,6)); rect(92,19,65,18,dark);
+    rect(97,23,55,10,COL(12,9,9));
+    // Encimera y fregadero de frente.
+    rect(10,82,236,13,dark); rect(14,78,228,8,COL(14,12,11));
+    rect(26,80,48,5,COL(5,7,9)); rect(42,73,15,8,COL(11,12,12));
+    // Estufa con cuatro quemadores.
+    rect(91,42,56,37,dark); rect(96,47,46,27,COL(12,10,10));
     for(int yy=0;yy<2;yy++)for(int xx=0;xx<2;xx++){
-        rect(107+xx*19,77+yy*14,11,8,COL(3,3,5));
-        rect(110+xx*19,79+yy*14,5,4,COL(9,8,8));
+        rect(102+xx*20,51+yy*11,10,7,COL(3,3,5));
+        rect(105+xx*20,53+yy*11,4,3,COL(9,8,8));
     }
-    // Refrigerador en la esquina superior derecha.
-    rect(185,63,55,65,dark); rect(190,68,45,55,COL(13,13,13));
-    hline(190,96,45,COL(4,4,6)); vline(228,74,17,COL(4,4,6));
-    // Mesa central y sillas.
-    rect(82,120,93,55,dark); rect(88,126,81,43,COL(11,7,7));
-    rect(98,135,61,25,COL(14,9,8));
-    rect(66,130,12,28,COL(7,4,6)); rect(179,130,12,28,COL(7,4,6));
-    rect(111,111,34,8,COL(8,5,7)); rect(111,176,34,8,COL(8,5,7));
-    // Armarios inferiores.
-    rect(0,108,49,51,dark); rect(4,112,41,43,COL(9,5,7));
-    for(int y=118;y<153;y+=17)hline(5,y,39,COL(14,8,7));
+    // Refrigerador frontal.
+    rect(183,17,53,118,dark); rect(188,22,43,108,COL(13,13,13));
+    hline(188,76,43,COL(4,4,6)); vline(222,31,33,COL(4,4,6));
+    // Mesa y sillas al frente.
+    rect(89,116,83,7,dark); rect(96,105,69,13,COL(12,8,8));
+    rect(102,108,57,6,COL(14,9,8));
+    rect(79,122,8,24,COL(6,4,6)); rect(174,122,8,24,COL(6,4,6));
+    // Puerta de paso.
+    rect(0,54,13,82,dark); rect(3,58,8,74,COL(9,5,7));
 }
 
 static const char *tabby_pixels[28] = {
@@ -359,27 +353,32 @@ static void draw_title_scene(void) {
 
 
 static void draw_bedroom_scene(void) {
-    rect(0,0,W,H,COL(4,3,7));
-    rect(0,0,W,56,COL(6,4,9));
-    for(int x=0;x<256;x+=32) vline(x,4,48,COL(8,5,10));
-    rect(0,53,256,7,COL(13,8,9));
-    rect(0,60,256,132,COL(9,6,9));
-    for(int y=64;y<192;y+=20) hline(0,y,256,COL(5,3,6));
-    // Cama, cabecera y colcha.
-    rect(63,68,132,105,COL(2,2,4));
-    rect(69,72,120,96,COL(12,8,10));
-    rect(75,78,108,87,COL(6,5,10));
-    rect(80,82,98,25,COL(14,12,12));
-    rect(80,111,98,48,COL(8,5,10));
-    rect(80,111,98,3,COL(15,10,12));
-    // Mesita y lámpara.
-    rect(19,89,36,48,COL(3,2,4)); rect(23,93,28,39,COL(11,6,7));
-    rect(31,81,13,10,COL(14,10,7)); rect(35,84,5,5,COL(8,5,5));
-    // Ventana nocturna.
-    rect(193,12,47,43,COL(2,2,4)); rect(197,16,39,35,COL(3,6,12));
-    rect(215,16,2,35,COL(9,6,9)); hline(197,32,39,COL(9,6,9));
-    px(226,23,COL(15,14,12)); px(204,42,COL(13,13,12));
+    rect(0,0,W,H,COL(6,4,8));
+    // Dormitorio lateral: pared plana, piso horizontal y cama de perfil.
+    rect(0,0,256,132,COL(8,5,9));
+    for(int y=10;y<126;y+=24) hline(0,y,256,COL(9,6,10));
+    rect(0,128,256,8,COL(14,8,9)); rect(0,136,256,56,COL(7,5,8));
+    for(int x=0;x<256;x+=32) vline(x,137,55,COL(5,3,6));
+    // Ventana nocturna en la pared.
+    rect(192,15,48,67,COL(2,2,4)); rect(197,20,38,57,COL(3,6,12));
+    rect(215,20,2,57,COL(9,6,9)); hline(197,47,38,COL(9,6,9));
+    px(226,29,COL(15,14,12)); px(204,62,COL(13,13,12));
+    // Cuadro en pared.
+    rect(24,21,38,45,COL(2,2,4)); rect(28,25,30,37,COL(12,8,8));
+    rect(32,29,22,29,COL(3,2,5)); rect(37,34,7,9,COL(13,9,8));
+    // Cabecera, colchón, almohada y colcha.
+    rect(59,77,12,69,COL(2,2,4)); rect(70,90,119,43,COL(2,2,4));
+    rect(72,83,111,43,COL(12,8,10)); rect(77,87,101,34,COL(7,5,10));
+    rect(79,88,35,18,COL(14,12,12)); rect(78,108,102,14,COL(8,5,10));
+    hline(78,107,102,COL(15,10,12));
+    // Patas visibles y mesita.
+    rect(76,125,7,13,COL(3,2,4)); rect(174,125,7,13,COL(3,2,4));
+    rect(17,91,34,45,COL(3,2,4)); rect(21,95,26,37,COL(11,6,7));
+    rect(29,83,13,9,COL(14,10,7)); rect(33,86,5,4,COL(8,5,5));
+    // Alfombra.
+    rect(64,145,139,19,COL(4,3,6)); rect(70,149,127,11,COL(10,6,9));
 }
+
 static void draw_sleeping_tabby(int phase) {
     // Pose acostada; luego se incorpora y finalmente se pone de pie.
     if(phase<80) {
@@ -524,18 +523,15 @@ void Game_Update(void) {
     int old_x=g_game.player_x, old_y=g_game.player_y, moved=0;
     if(held&KEY_LEFT){g_game.player_x-=1;moved=1;}
     if(held&KEY_RIGHT){g_game.player_x+=1;moved=1;}
-    if(held&KEY_UP){g_game.player_y-=1;moved=1;}
-    if(held&KEY_DOWN){g_game.player_y+=1;moved=1;}
+    g_game.player_y=143;
     if(g_game.player_x<3)g_game.player_x=3;
     if(g_game.player_x>231)g_game.player_x=231;
-    if(g_game.player_y<65)g_game.player_y=65;
-    if(g_game.player_y>160)g_game.player_y=160;
     if(moved)g_game.walk_frame++;
-    if(g_game.player_x>=228 && g_game.player_y<100 && (down&KEY_A)) {
+    if(g_game.player_x>=228 && (down&KEY_A)) {
         g_game.loading_target_room=(g_game.current_room+1)%2; g_game.loading_to_intro=false;
         g_game.scene_timer=0; g_game.state=STATE_LOADING; g_game.player_x=18; g_game.player_y=145;
         room_ready=false; ui_dirty=true;
-    } else if(g_game.player_x<=5 && g_game.player_y<100 && (down&KEY_A)) {
+    } else if(g_game.player_x<=5 && (down&KEY_A)) {
         g_game.loading_target_room=(g_game.current_room+1)%2; g_game.loading_to_intro=false;
         g_game.scene_timer=0; g_game.state=STATE_LOADING; g_game.player_x=225; g_game.player_y=145;
         room_ready=false; ui_dirty=true;
