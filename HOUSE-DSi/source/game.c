@@ -354,13 +354,7 @@ void Game_HandleTouch(void) {
 
 void Game_Update(void) {
     int down=keysDown(), held=keysHeld();
-    if(g_game.state==STATE_LOADING) {
-        if(shown_state!=STATE_LOADING || ui_dirty) { draw_loading_snail(); shown_state=STATE_LOADING; ui_dirty=false; }
-        return;
-    } else if(g_game.state==STATE_INTRO) {
-        if(shown_state!=STATE_INTRO || ui_dirty || (g_game.scene_timer%4)==0) { draw_intro_scene(); shown_state=STATE_INTRO; ui_dirty=false; }
-        return;
-    } else if(g_game.state==STATE_TITLE) {
+    if(g_game.state==STATE_TITLE) {
         if(down&(KEY_START|KEY_A))Game_StartNewRun();
         return;
     }
@@ -416,7 +410,14 @@ void Game_Update(void) {
 }
 
 void Game_Draw(void) {
-    if(g_game.state==STATE_TITLE) {
+    if(g_game.state==STATE_LOADING) {
+        draw_loading_snail(); shown_state=STATE_LOADING; ui_dirty=false;
+        return;
+    } else if(g_game.state==STATE_INTRO) {
+        if(shown_state!=STATE_INTRO || (g_game.scene_timer%4)==0) draw_intro_scene();
+        shown_state=STATE_INTRO; ui_dirty=false;
+        return;
+    } else if(g_game.state==STATE_TITLE) {
         if(shown_state!=STATE_TITLE) {
             draw_title_scene(); room_ready=false; shown_state=STATE_TITLE; ui_dirty=true;
         }
