@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game.h"
+#include "save.h"
 
 #define W 256
 #define H 192
@@ -65,8 +66,6 @@ static void draw_clock_widget(int cx,int cy,int radius) {
         bpx(cx+x,cy+y,mark);
     }
     int minute=g_game.clock.minute, hour=g_game.clock.hour%12;
-    int mx=(minute<15)?radius/2:(minute<30?radius/2:minute<45?-radius/2:-radius/2);
-    int my=(minute<15)?-radius/2:(minute<30?radius/2:minute<45?radius/2:-radius/2);
     int hx=(hour>=3&&hour<9)?(hour<6?5:-5):0;
     int hy=(hour<3||hour>=9)?(hour<6?-10:10):0;
     bhline(cx-1,cy+hy,3,hand); bvline(cx+hx,cy-1,3,hand);
@@ -434,8 +433,11 @@ static void build_room(void) {
 
 static void restore_player(int x, int y) {
     int left=x-2, right=x+24;
-    if(left<0)left=0; if(right>W)right=W;
-    int top=y-2, bottom=y+31; if(top<0)top=0; if(bottom>H)bottom=H;
+    if(left<0) left=0;
+    if(right>W) right=W;
+    int top=y-2, bottom=y+31;
+    if(top<0) top=0;
+    if(bottom>H) bottom=H;
     for(int yy=top;yy<bottom;yy++) {
         memcpy(&g_top_pixels[yy*W+left],&room_cache[yy*W+left],
                (size_t)(right-left)*sizeof(u16));
@@ -444,6 +446,7 @@ static void restore_player(int x, int y) {
 
 void Game_Init(void) {
     memset(&g_game,0,sizeof(g_game));
+    Save_Init();
     g_game.state=STATE_TITLE;
     g_game.clock.hour=20;
     g_game.inventory.selected=-1;
@@ -482,8 +485,8 @@ void Game_HandleTouch(void) {
     if(!(keysDown()&KEY_TOUCH))return;
     touchPosition t; touchRead(&t);
     for(int i=0;i<g_game.inventory.count;i++) {
-        int x=8+(i%4)*62, y=48+(i/4)*54;
-        if(t.px>=x&&t.px<x+48&&t.py>=y&&t.py<y+42) {
+        int x=7+(i%4)*45, y=39+(i/4)*35;
+        if(t.px>=x&&t.px<x+41&&t.py>=y&&t.py<y+31) {
             if(g_game.inventory.selected!=i) {
                 g_game.inventory.selected=(int8_t)i; ui_dirty=true;
             }
@@ -495,14 +498,26 @@ void Game_HandleTouch(void) {
 void Game_Update(void) {
     int down=keysDown(), held=keysHeld();
     if(g_game.state==STATE_TITLE) {
-        if(down&(KEY_START|KEY_A))Game_StartNewRun();
+        if(down&(KEY_START|KEY_A)) {
+            Game_StartNewRun();
+        } else if((down&KEY_B) && Save_Load(&g_game)) {
+            room_ready=false;
+            ui_dirty=true;
+            shown_state=(GameState)-1;
+        }
         return;
     }
     if(g_game.state==STATE_LOADING) {
         if(++g_game.scene_timer>=42) {
             g_game.scene_timer=0;
-            if(g_game.loading_to_intro) g_game.state=STATE_INTRO;
-            else { g_game.current_room=g_game.loading_target_room; g_game.state=STATE_GAMEPLAY; room_ready=false; }
+            if(g_game.loading_to_intro) {
+                g_game.state=STATE_INTRO;
+            } else {
+                g_game.current_room=g_game.loading_target_room;
+                g_game.state=STATE_GAMEPLAY;
+                room_ready=false;
+                Save_Write(&g_game);
+            }
             ui_dirty=true;
         }
         return;
@@ -510,6 +525,7 @@ void Game_Update(void) {
     if(g_game.state==STATE_INTRO) {
         if((down&KEY_A) || ++g_game.scene_timer>=240) {
             g_game.scene_timer=0; g_game.state=STATE_GAMEPLAY; room_ready=false; ui_dirty=true;
+            Save_Write(&g_game);
         }
         return;
     }
@@ -518,6 +534,7 @@ void Game_Update(void) {
         return;
     }
     if(g_game.state!=STATE_GAMEPLAY)return;
+    if(down&KEY_START) Save_Write(&g_game);
     if(down&KEY_SELECT){g_game.diary_open=!g_game.diary_open;ui_dirty=true;}
     if(down&KEY_B){if(g_game.diary_open)ui_dirty=true;g_game.diary_open=false;}
     int old_x=g_game.player_x, old_y=g_game.player_y, moved=0;
